@@ -6,37 +6,79 @@ import '../l10n/strings.dart';
 import '../models/product.dart';
 import '../repositories/product_repository.dart';
 import '../widgets/product_tile.dart';
+import '../models/order.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-  @override State<HomeScreen> createState()=>_HomeScreenState();
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
 }
+
 class _HomeScreenState extends State<HomeScreen> {
-  int index=0;
-  @override Widget build(BuildContext context) {
-    final shop=context.watch<ShopCubit>().state;
-    final lang=shop.language;
+  int index = 0;
+  @override
+  Widget build(BuildContext context) {
+    final shop = context.watch<ShopCubit>().state;
+    final lang = shop.language;
     return Scaffold(
-      appBar:AppBar(
-        title:Row(children:[
-          Container(width:36,height:36,decoration:BoxDecoration(color:Theme.of(context).colorScheme.primary,borderRadius:BorderRadius.circular(12)),
-            child:Icon(Icons.bolt_rounded,color:Theme.of(context).colorScheme.onPrimary)),
-          const SizedBox(width:10), const Text('TechShop',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:-.8)),
-        ]), centerTitle:false,
-        actions:[IconButton(onPressed:()=>setState(()=>index=3),icon:const Icon(Icons.account_circle_outlined))],
-      ),
-      body:SafeArea(top:false,bottom:false,child:IndexedStack(index:index,children:const [
-        CatalogScreen(), FavoritesScreen(), CartScreen(), ProfileScreen(),
-      ])),
-      bottomNavigationBar:NavigationBar(selectedIndex:index,onDestinationSelected:(v)=>setState(()=>index=v),
-        destinations:[
-          NavigationDestination(icon:const Icon(Icons.grid_view_outlined),selectedIcon:const Icon(Icons.grid_view_rounded),label:tr('catalog',lang)),
-          NavigationDestination(icon:const Icon(Icons.favorite_border),selectedIcon:const Icon(Icons.favorite),label:tr('favorites',lang)),
-          NavigationDestination(icon:Badge(isLabelVisible:shop.count>0,label:AnimatedSwitcher(
-            duration:const Duration(milliseconds:180),child:Text('${shop.count}',key:ValueKey(shop.count))),
-            child:const Icon(Icons.shopping_bag_outlined)), selectedIcon:const Icon(Icons.shopping_bag),label:tr('cart',lang)),
-          NavigationDestination(icon:const Icon(Icons.person_outline),selectedIcon:const Icon(Icons.person),label:tr('profile',lang)),
+      appBar: AppBar(
+        title: Row(children: [
+          Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.bolt_rounded,
+                  color: Theme.of(context).colorScheme.onPrimary)),
+          const SizedBox(width: 10),
+          const Text('TechShop',
+              style:
+                  TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.8)),
         ]),
+        centerTitle: false,
+        actions: [
+          IconButton(
+              onPressed: () => setState(() => index = 3),
+              icon: const Icon(Icons.account_circle_outlined))
+        ],
+      ),
+      body: SafeArea(
+          top: false,
+          bottom: false,
+          child: IndexedStack(index: index, children: const [
+            CatalogScreen(),
+            FavoritesScreen(),
+            CartScreen(),
+            ProfileScreen(),
+          ])),
+      bottomNavigationBar: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (v) => setState(() => index = v),
+          destinations: [
+            NavigationDestination(
+                icon: const Icon(Icons.grid_view_outlined),
+                selectedIcon: const Icon(Icons.grid_view_rounded),
+                label: tr('catalog', lang)),
+            NavigationDestination(
+                icon: const Icon(Icons.favorite_border),
+                selectedIcon: const Icon(Icons.favorite),
+                label: tr('favorites', lang)),
+            NavigationDestination(
+                icon: Badge(
+                    isLabelVisible: shop.count > 0,
+                    label: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child:
+                            Text('${shop.count}', key: ValueKey(shop.count))),
+                    child: const Icon(Icons.shopping_bag_outlined)),
+                selectedIcon: const Icon(Icons.shopping_bag),
+                label: tr('cart', lang)),
+            NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: tr('profile', lang)),
+          ]),
     );
   }
 }
@@ -44,149 +86,584 @@ class _HomeScreenState extends State<HomeScreen> {
 class EmptyView extends StatelessWidget {
   final IconData icon;
   final String text;
-  const EmptyView(this.icon,this.text,{super.key});
-  @override Widget build(BuildContext context)=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
-    Icon(icon,size:48,color:Theme.of(context).colorScheme.outline),const SizedBox(height:12),Text(text,textAlign:TextAlign.center)
-  ]));
+  const EmptyView(this.icon, this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+        const SizedBox(height: 12),
+        Text(text, textAlign: TextAlign.center)
+      ]));
 }
+
 class ProductGrid extends StatelessWidget {
   final List<Product> items;
   final String prefix;
-  const ProductGrid(this.items,this.prefix,{super.key});
-  @override Widget build(BuildContext context)=>GridView.builder(
-    padding:const EdgeInsets.fromLTRB(16,8,16,20),
-    gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:260,mainAxisExtent:252,mainAxisSpacing:12,crossAxisSpacing:12),
-    itemCount:items.length,itemBuilder:(_,i)=>ProductTile(items[i],heroPrefix:prefix,key:ValueKey(items[i].id)));
+  const ProductGrid(this.items, this.prefix, {super.key});
+  @override
+  Widget build(BuildContext context) => GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 260,
+          mainAxisExtent: 252,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12),
+      itemCount: items.length,
+      itemBuilder: (_, i) => ProductTile(items[i],
+          heroPrefix: prefix, key: ValueKey(items[i].id)));
 }
 
 class CatalogScreen extends StatelessWidget {
   const CatalogScreen({super.key});
-  @override Widget build(BuildContext context) {
-    final lang=context.watch<ShopCubit>().state.language;
-    final scheme=Theme.of(context).colorScheme;
-    return BlocBuilder<CatalogCubit,CatalogState>(builder:(context,state){
-      final cubit=context.read<CatalogCubit>();
-      final categories=ProductRepository.categories.where((c)=>state.products.any((p)=>p.category==c));
-      return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Padding(padding:const EdgeInsets.fromLTRB(18,14,18,10),child:Text(tr('catalog',lang),
-          style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900,letterSpacing:-1))),
-        Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[
-          Expanded(child:TextField(onChanged:cubit.search, decoration:InputDecoration(hintText:tr('search',lang),prefixIcon:const Icon(Icons.search_rounded),fillColor:scheme.surface))),
-          const SizedBox(width:8), IconButton.filledTonal(onPressed:()=>_showFilters(context,state,cubit,lang), icon:const Icon(Icons.tune_rounded), tooltip:'Filters'),
-        ])),
-        const SizedBox(height:12),
-          Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Container(width:double.infinity,padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff2563EB),Color(0xff38BDF8)]),borderRadius:BorderRadius.circular(20)),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('TechShop',style:Theme.of(context).textTheme.titleLarge?.copyWith(color:Colors.white,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text('Explore technology for everyday life',style:Theme.of(context).textTheme.bodyMedium?.copyWith(color:Colors.white.withValues(alpha:.9)))])),const Icon(Icons.devices_other_rounded,color:Colors.white,size:42)]))),
-        SizedBox(height:62,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:16),
-          children:[for(final cat in <String?>[null,...categories])Padding(padding:const EdgeInsets.only(right:8),child:
-            ChoiceChip(avatar:Icon(_categoryIcon(cat),size:18),label:Text(tr(cat??'all',lang)),selected:state.category==cat,onSelected:(_)=>cubit.category(cat)))],
-        )),
-        Padding(padding:const EdgeInsets.symmetric(horizontal:18),child:Row(children:[
-          Expanded(child:Text('${tr('products',lang)} · ${state.visible.length}',style:TextStyle(color:scheme.onSurfaceVariant,fontWeight:FontWeight.w600))),
-          PopupMenuButton<String>(tooltip:tr('sort',lang),onSelected:cubit.sort,
-            itemBuilder:(_)=>['default','low','high','rating'].map((s)=>PopupMenuItem(value:s,child:Text(tr(s,lang)))).toList(),
-            child:Row(children:[Icon(Icons.sort,color:scheme.primary),const SizedBox(width:5),Text(tr('sort',lang))])),
-        ])),
-        const SizedBox(height:6),
-        Expanded(child: switch(state.status){
-          CatalogStatus.loading=>const Center(child:CircularProgressIndicator()),
-          CatalogStatus.failure=>Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
-            const Icon(Icons.cloud_off,size:46), const SizedBox(height:10),Text(tr('error',lang),textAlign:TextAlign.center),
-            const SizedBox(height:12),FilledButton.icon(onPressed:cubit.load,icon:const Icon(Icons.refresh),label:Text(tr('retry',lang))),
-          ]))),
-          CatalogStatus.ready=>state.visible.isEmpty?EmptyView(Icons.search_off,tr('empty',lang)):ProductGrid(state.visible,'catalog'),
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.watch<ShopCubit>().state.language;
+    final scheme = Theme.of(context).colorScheme;
+    return BlocBuilder<CatalogCubit, CatalogState>(builder: (context, state) {
+      final cubit = context.read<CatalogCubit>();
+      final categories = ProductRepository.categories
+          .where((c) => state.products.any((p) => p.category == c));
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+            child: Text(tr('catalog', lang),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w900, letterSpacing: -1))),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(children: [
+              Expanded(
+                  child: TextField(
+                      onChanged: cubit.search,
+                      decoration: InputDecoration(
+                          hintText: tr('search', lang),
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          fillColor: scheme.surface))),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                  onPressed: () => _showFilters(context, state, cubit, lang),
+                  icon: const Icon(Icons.tune_rounded),
+                  tooltip: 'Filters'),
+            ])),
+        const SizedBox(height: 12),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                        colors: [Color(0xff2563EB), Color(0xff38BDF8)]),
+                    borderRadius: BorderRadius.circular(20)),
+                child: Row(children: [
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text('TechShop',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 4),
+                        Text('Explore technology for everyday life',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                    color: Colors.white.withValues(alpha: .9)))
+                      ])),
+                  const Icon(Icons.devices_other_rounded,
+                      color: Colors.white, size: 42)
+                ]))),
+        SizedBox(
+            height: 62,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                for (final cat in <String?>[null, ...categories])
+                  Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                          avatar: Icon(_categoryIcon(cat), size: 18),
+                          label: Text(tr(cat ?? 'all', lang)),
+                          selected: state.category == cat,
+                          onSelected: (_) => cubit.category(cat)))
+              ],
+            )),
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(children: [
+              Expanded(
+                  child: Text(
+                      '${tr('products', lang)} · ${state.visible.length}',
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600))),
+              PopupMenuButton<String>(
+                  tooltip: tr('sort', lang),
+                  onSelected: cubit.sort,
+                  itemBuilder: (_) => ['default', 'low', 'high', 'rating']
+                      .map((s) =>
+                          PopupMenuItem(value: s, child: Text(tr(s, lang))))
+                      .toList(),
+                  child: Row(children: [
+                    Icon(Icons.sort, color: scheme.primary),
+                    const SizedBox(width: 5),
+                    Text(tr('sort', lang))
+                  ])),
+            ])),
+        const SizedBox(height: 6),
+        Expanded(
+            child: switch (state.status) {
+          CatalogStatus.loading =>
+            const Center(child: CircularProgressIndicator()),
+          CatalogStatus.failure => Center(
+              child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.cloud_off, size: 46),
+                    const SizedBox(height: 10),
+                    Text(tr('error', lang), textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                        onPressed: cubit.load,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(tr('retry', lang))),
+                  ]))),
+          CatalogStatus.ready => state.visible.isEmpty
+              ? EmptyView(Icons.search_off, tr('empty', lang))
+              : ProductGrid(state.visible, 'catalog'),
         }),
       ]);
     });
   }
-  IconData _categoryIcon(String? category)=>switch(category){'smartphones'=>Icons.smartphone_rounded,'laptops'=>Icons.laptop_mac_rounded,'tablets'=>Icons.tablet_android_rounded,'mobile-accessories'=>Icons.headphones_rounded,_=>Icons.apps_rounded};
-  Future<void> _showFilters(BuildContext context, CatalogState state, CatalogCubit cubit, String lang) async {
-    double? min=state.minPrice,max=state.maxPrice; String order=state.order; String? category=state.category;
-     await showModalBottomSheet(context:context,isScrollControlled:true,showDragHandle:true,builder:(context)=>StatefulBuilder(builder:(context,setModalState)=>Padding(padding:EdgeInsets.fromLTRB(20,8,20,MediaQuery.of(context).viewInsets.bottom+20),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text('Filters',style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:16),DropdownButtonFormField<String?>(initialValue:category,decoration:const InputDecoration(labelText:'Category'),items:[const DropdownMenuItem<String?>(value:null,child:Text('All')),for(final c in ProductRepository.categories)DropdownMenuItem(value:c,child:Text(tr(c,lang)))],onChanged:(v)=>setModalState(()=>category=v)),const SizedBox(height:12),Text('Maximum price: ${max?.toStringAsFixed(0) ?? 'Any'}'),Slider(value:max??500,min:0,max:500,divisions:20,onChanged:(v)=>setModalState(()=>max=v)),DropdownButtonFormField<String>(initialValue:order,decoration:const InputDecoration(labelText:'Sort'),items:const [DropdownMenuItem(value:'default',child:Text('Default')),DropdownMenuItem(value:'low',child:Text('Price: low first')),DropdownMenuItem(value:'high',child:Text('Price: high first')),DropdownMenuItem(value:'rating',child:Text('Rating'))],onChanged:(v)=>setModalState(()=>order=v??'default')),const SizedBox(height:16),Row(children:[TextButton(onPressed:(){cubit.clearFilters();Navigator.pop(context);},child:const Text('Reset')),const Spacer(),FilledButton(onPressed:(){cubit.filters(category:category,minPrice:min,maxPrice:max,order:order);Navigator.pop(context);},child:const Text('Apply'))])]))));
+
+  IconData _categoryIcon(String? category) => switch (category) {
+        'smartphones' => Icons.smartphone_rounded,
+        'laptops' => Icons.laptop_mac_rounded,
+        'tablets' => Icons.tablet_android_rounded,
+        'mobile-accessories' => Icons.headphones_rounded,
+        _ => Icons.apps_rounded
+      };
+  Future<void> _showFilters(BuildContext context, CatalogState state,
+      CatalogCubit cubit, String lang) async {
+    double? min = state.minPrice, max = state.maxPrice;
+    String order = state.order;
+    String? category = state.category;
+    await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => StatefulBuilder(
+            builder: (context, setModalState) => Padding(
+                padding: EdgeInsets.fromLTRB(
+                    20, 8, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Filters',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String?>(
+                          initialValue: category,
+                          decoration:
+                              const InputDecoration(labelText: 'Category'),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                                value: null, child: Text('All')),
+                            for (final c in ProductRepository.categories)
+                              DropdownMenuItem(
+                                  value: c, child: Text(tr(c, lang)))
+                          ],
+                          onChanged: (v) => setModalState(() => category = v)),
+                      const SizedBox(height: 12),
+                      Text(
+                          'Maximum price: ${max?.toStringAsFixed(0) ?? 'Any'}'),
+                      Slider(
+                          value: max ?? 500,
+                          min: 0,
+                          max: 500,
+                          divisions: 20,
+                          onChanged: (v) => setModalState(() => max = v)),
+                      DropdownButtonFormField<String>(
+                          initialValue: order,
+                          decoration: const InputDecoration(labelText: 'Sort'),
+                          items: const [
+                            DropdownMenuItem(
+                                value: 'default', child: Text('Default')),
+                            DropdownMenuItem(
+                                value: 'low', child: Text('Price: low first')),
+                            DropdownMenuItem(
+                                value: 'high',
+                                child: Text('Price: high first')),
+                            DropdownMenuItem(
+                                value: 'rating', child: Text('Rating'))
+                          ],
+                          onChanged: (v) =>
+                              setModalState(() => order = v ?? 'default')),
+                      const SizedBox(height: 16),
+                      Row(children: [
+                        TextButton(
+                            onPressed: () {
+                              cubit.clearFilters();
+                              Navigator.pop(context);
+                            },
+                            child: const Text('Reset')),
+                        const Spacer(),
+                        FilledButton(
+                            onPressed: () {
+                              cubit.filters(
+                                  category: category,
+                                  minPrice: min,
+                                  maxPrice: max,
+                                  order: order);
+                              Navigator.pop(context);
+                            },
+                            child: const Text('Apply'))
+                      ])
+                    ]))));
   }
 }
+
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
-  @override Widget build(BuildContext context) {
-    final s=context.watch<ShopCubit>().state;
-    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Padding(padding:const EdgeInsets.all(18),child:Text(tr('favorites',s.language),style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900))),
-      Expanded(child:s.favorites.isEmpty?EmptyView(Icons.favorite_border,tr('emptyFavorites',s.language)):ProductGrid(s.favorites,'favorite')),
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<ShopCubit>().state;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+          padding: const EdgeInsets.all(18),
+          child: Text(tr('favorites', s.language),
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w900))),
+      Expanded(
+          child: s.favorites.isEmpty
+              ? EmptyView(
+                  Icons.favorite_border, tr('emptyFavorites', s.language))
+              : ProductGrid(s.favorites, 'favorite')),
     ]);
   }
 }
+
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
-  @override Widget build(BuildContext context) {
-    final s=context.watch<ShopCubit>().state;
-    final cubit=context.read<ShopCubit>();
-    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Padding(padding:const EdgeInsets.all(18),child:Text(tr('cart',s.language),style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900))),
-      Expanded(child:s.cart.isEmpty?EmptyView(Icons.shopping_bag_outlined,tr('emptyCart',s.language)):
-        ListView.separated(padding:const EdgeInsets.all(16),itemCount:s.cart.length,separatorBuilder:(_,__)=>const SizedBox(height:10),itemBuilder:(context,index){
-          final item=s.cart[index];
-          return Card(elevation:0,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[
-            SizedBox(width:80,height:90,child:ProductImage(item.product)),
-            const SizedBox(width:12),
-            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(item.product.title,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700)),
-              Text(price(item.total),style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800)),
-              Row(children:[
-                IconButton(tooltip:tr('remove',s.language),onPressed:()=>cubit.setQuantity(item.product.id,item.quantity-1),icon:const Icon(Icons.remove_circle_outline)),
-                Text('${item.quantity}'),
-                IconButton(onPressed:()=>cubit.setQuantity(item.product.id,item.quantity+1),icon:const Icon(Icons.add_circle_outline)),
-              ]),
-            ])),
-            IconButton(tooltip:tr('delete',s.language),onPressed:()=>cubit.setQuantity(item.product.id,0),icon:const Icon(Icons.delete_outline)),
-          ])));
-        })),
-      if(s.cart.isNotEmpty) Padding(padding:const EdgeInsets.fromLTRB(16,8,16,14),child:Card(elevation:0,
-        child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[
-          Row(children:[Expanded(child:Text(tr('total',s.language),style:const TextStyle(fontWeight:FontWeight.w700))),
-            Text(price(s.total),style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w900))]),
-          const SizedBox(height:8),Text(tr('cartNote',s.language),style:Theme.of(context).textTheme.bodySmall),
-        ])))),
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<ShopCubit>().state;
+    final cubit = context.read<ShopCubit>();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+          padding: const EdgeInsets.all(18),
+          child: Text(tr('cart', s.language),
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w900))),
+      Expanded(
+          child: s.cart.isEmpty
+              ? EmptyView(
+                  Icons.shopping_bag_outlined, tr('emptyCart', s.language))
+              : ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: s.cart.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final item = s.cart[index];
+                    return Card(
+                        elevation: 0,
+                        child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Row(children: [
+                              SizedBox(
+                                  width: 80,
+                                  height: 90,
+                                  child: ProductImage(item.product)),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                    Text(item.product.title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w700)),
+                                    Text(price(item.total),
+                                        style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800)),
+                                    Row(children: [
+                                      IconButton(
+                                          tooltip: tr('remove', s.language),
+                                          onPressed: () => cubit.setQuantity(
+                                              item.product.id,
+                                              item.quantity - 1),
+                                          icon: const Icon(
+                                              Icons.remove_circle_outline)),
+                                      Text('${item.quantity}'),
+                                      IconButton(
+                                          onPressed: () => cubit.setQuantity(
+                                              item.product.id,
+                                              item.quantity + 1),
+                                          icon: const Icon(
+                                              Icons.add_circle_outline)),
+                                    ]),
+                                  ])),
+                              IconButton(
+                                  tooltip: tr('delete', s.language),
+                                  onPressed: () =>
+                                      cubit.setQuantity(item.product.id, 0),
+                                  icon: const Icon(Icons.delete_outline)),
+                            ])));
+                  })),
+      if (s.cart.isNotEmpty)
+        Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+            child: Card(
+                elevation: 0,
+                child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(children: [
+                      Row(children: [
+                        Expanded(
+                            child: Text(tr('total', s.language),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700))),
+                        Text(price(s.total),
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w900))
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(tr('cartNote', s.language),
+                          style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                              onPressed: () => _checkout(context),
+                              icon: const Icon(Icons.lock_outline),
+                              label: const Text('Оформить заказ'))),
+                    ])))),
     ]);
   }
+
+  Future<void> _checkout(BuildContext context) async {
+    final address = TextEditingController();
+    final value = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+                title: const Text('Доставка'),
+                content: TextField(
+                    controller: address,
+                    decoration:
+                        const InputDecoration(labelText: 'Адрес доставки')),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Отмена')),
+                  FilledButton(
+                      onPressed: () {
+                        if (address.text.trim().isNotEmpty)
+                          Navigator.pop(dialogContext, address.text.trim());
+                      },
+                      child: const Text('Продолжить'))
+                ]));
+    address.dispose();
+    if (!context.mounted || value == null) return;
+    try {
+      final id = await context
+          .read<ShopCubit>()
+          .createOrder(address: value, delivery: 'courier');
+      if (!context.mounted) return;
+      if (id == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Войдите в аккаунт для оформления заказа')));
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Заказ №$id создан')));
+    } catch (error) {
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Не удалось создать заказ: $error')));
+    }
+  }
 }
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
-  @override State<ProfileScreen> createState()=>_ProfileScreenState();
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
 }
+
 class _ProfileScreenState extends State<ProfileScreen> {
-  late final TextEditingController name,phone;
-  @override void initState() {
-    super.initState();final s=context.read<ShopCubit>().state;
-    name=TextEditingController(text:s.name);phone=TextEditingController(text:s.phone);
+  late final TextEditingController name, phone;
+  @override
+  void initState() {
+    super.initState();
+    final s = context.read<ShopCubit>().state;
+    name = TextEditingController(text: s.name);
+    phone = TextEditingController(text: s.phone);
   }
-  @override void dispose(){name.dispose();phone.dispose();super.dispose();}
-  @override Widget build(BuildContext context){
-    final state=context.watch<ShopCubit>().state;
-    final lang=state.language;
-    final cubit=context.read<ShopCubit>();
-    return ListView(padding:const EdgeInsets.all(18),children:[
-      Text(tr('profile',lang),style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900)),
-      const SizedBox(height:16),
-      Card(elevation:0,child:Padding(padding:const EdgeInsets.all(18),child:Column(children:[
-        CircleAvatar(radius:30,backgroundColor:Theme.of(context).colorScheme.primaryContainer,child:const Icon(Icons.person_outline,size:32)),
-        const SizedBox(height:10),Text(state.name.isEmpty?tr('guest',lang):state.name,style:Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height:4),Text(tr('demo',lang),textAlign:TextAlign.center,style:Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height:20),
-        TextField(controller:name,decoration:InputDecoration(labelText:tr('name',lang),prefixIcon:const Icon(Icons.badge_outlined))),
-        const SizedBox(height:12),
-        TextField(controller:phone,keyboardType:TextInputType.phone,decoration:InputDecoration(labelText:tr('phone',lang),prefixIcon:const Icon(Icons.phone_outlined))),
-        const SizedBox(height:12),
-        SizedBox(width:double.infinity,child:FilledButton(onPressed:(){
-          cubit.saveProfile(name.text.trim(),phone.text.trim());
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(tr('saved',lang))));
-        },child:Text(tr('save',lang)))),
-      ]))),
-      const SizedBox(height:20),Text(tr('settings',lang),style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),
-      Card(elevation:0,child:Column(children:[
-        ListTile(leading:const Icon(Icons.language),title:Text(tr('language',lang)),
-          trailing:DropdownButton<String>(value:lang,onChanged:(v){if(v!=null)cubit.setLanguage(v);},
-            items:const [DropdownMenuItem(value:'ru',child:Text('Русский')),DropdownMenuItem(value:'kk',child:Text('Қазақша')),DropdownMenuItem(value:'en',child:Text('English'))])),
-        SwitchListTile(secondary:const Icon(Icons.dark_mode_outlined),title:Text(tr('theme',lang)),value:state.dark,onChanged:cubit.setDark),
-      ])),
+
+  @override
+  void dispose() {
+    name.dispose();
+    phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<ShopCubit>().state;
+    final lang = state.language;
+    final cubit = context.read<ShopCubit>();
+    return ListView(padding: const EdgeInsets.all(18), children: [
+      Text(tr('profile', lang),
+          style: Theme.of(context)
+              .textTheme
+              .headlineMedium
+              ?.copyWith(fontWeight: FontWeight.w900)),
+      const SizedBox(height: 16),
+      Card(
+          elevation: 0,
+          child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(children: [
+                CircleAvatar(
+                    radius: 30,
+                    backgroundColor:
+                        Theme.of(context).colorScheme.primaryContainer,
+                    child: const Icon(Icons.person_outline, size: 32)),
+                const SizedBox(height: 10),
+                Text(state.name.isEmpty ? tr('guest', lang) : state.name,
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(tr('demo', lang),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 20),
+                TextField(
+                    controller: name,
+                    decoration: InputDecoration(
+                        labelText: tr('name', lang),
+                        prefixIcon: const Icon(Icons.badge_outlined))),
+                const SizedBox(height: 12),
+                TextField(
+                    controller: phone,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                        labelText: tr('phone', lang),
+                        prefixIcon: const Icon(Icons.phone_outlined))),
+                const SizedBox(height: 12),
+                SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                        onPressed: () {
+                          cubit.saveProfile(
+                              name.text.trim(), phone.text.trim());
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(tr('saved', lang))));
+                        },
+                        child: Text(tr('save', lang)))),
+              ]))),
+      const SizedBox(height: 20),
+      Text(tr('settings', lang),
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.bold)),
+      Card(
+          elevation: 0,
+          child: Column(children: [
+            ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Мои заказы'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const OrdersScreen()))),
+            ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(tr('language', lang)),
+                trailing: DropdownButton<String>(
+                    value: lang,
+                    onChanged: (v) {
+                      if (v != null) cubit.setLanguage(v);
+                    },
+                    items: const [
+                      DropdownMenuItem(value: 'ru', child: Text('Русский')),
+                      DropdownMenuItem(value: 'kk', child: Text('Қазақша')),
+                      DropdownMenuItem(value: 'en', child: Text('English'))
+                    ])),
+            SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: Text(tr('theme', lang)),
+                value: state.dark,
+                onChanged: cubit.setDark),
+          ])),
     ]);
   }
+}
+
+class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key});
+  @override
+  State<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State<OrdersScreen> {
+  late Future<List<ShopOrder>> future;
+  @override
+  void initState() {
+    super.initState();
+    future = context.read<ShopCubit>().remote?.loadOrders() ??
+        Future.value(const []);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Мои заказы')),
+        body: FutureBuilder<List<ShopOrder>>(
+          future: future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done)
+              return const Center(child: CircularProgressIndicator());
+            final orders = snapshot.data ?? const <ShopOrder>[];
+            if (orders.isEmpty)
+              return const EmptyView(
+                  Icons.receipt_long_outlined, 'Заказов пока нет');
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final order = orders[index];
+                return Card(
+                    child: ListTile(
+                  leading: CircleAvatar(child: Text('${index + 1}')),
+                  title: Text(
+                      'Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}'),
+                  subtitle: Text(
+                      '${order.items.length} поз. • ${order.address}\n${order.status}'),
+                  trailing: Text(price(order.total),
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                ));
+              },
+            );
+          },
+        ),
+      );
 }

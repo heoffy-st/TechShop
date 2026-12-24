@@ -152,4 +152,15 @@ class ShopCubit extends Cubit<ShopState> {
     preferences.remove('name');
     preferences.remove('phone');
   }
+
+  Future<String?> createOrder(
+      {required String address, required String delivery}) async {
+    if (remote == null || state.cart.isEmpty) return null;
+    final id = await remote!.createOrder(
+        items: List.unmodifiable(state.cart),
+        address: address,
+        delivery: delivery);
+    _cart(const []);
+    return id;
+  }
 }
