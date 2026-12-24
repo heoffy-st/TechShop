@@ -81,7 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.person_outline),
                 selectedIcon: const Icon(Icons.person),
                 label: tr('profile', lang)),
-          NavigationDestination(icon: const Icon(Icons.auto_awesome_outlined), selectedIcon: const Icon(Icons.auto_awesome), label: 'TechAI'),
+            NavigationDestination(
+                icon: const Icon(Icons.auto_awesome_outlined),
+                selectedIcon: const Icon(Icons.auto_awesome),
+                label: 'TechAI'),
           ]),
     );
   }
@@ -150,14 +153,13 @@ class CatalogScreen extends StatelessWidget {
                   tooltip: 'Filters'),
             ])),
         const SizedBox(height: 12),
-        _HeroBanner(product: state.products.isEmpty ? null : state.products.first),
+        _HeroBanner(
+            product: state.products.isEmpty ? null : state.products.first),
         if (state.products.isNotEmpty)
           RecommendationStrip(
               title: 'Рекомендуем вам',
-              items: state.products
-                  .where((p) => p.rating >= 4)
-                  .take(8)
-                  .toList()),
+              items:
+                  state.products.where((p) => p.rating >= 4).take(8).toList()),
         SizedBox(
             height: 62,
             child: ListView(
@@ -188,7 +190,7 @@ class CatalogScreen extends StatelessWidget {
                   onSelected: cubit.sort,
                   itemBuilder: (_) => ['default', 'low', 'high', 'rating']
                       .map((s) =>
-                          PopupMenuItem(value: s, child: Text(tr(s, lang))))
+                          PopupMenuItem(value: s, child: Text(tr(s == 'default' ? 'defaultOption' : s, lang))))
                       .toList(),
                   child: Row(children: [
                     Icon(Icons.sort, color: scheme.primary),
@@ -316,7 +318,63 @@ class _HeroBanner extends StatelessWidget {
   final Product? product;
   const _HeroBanner({this.product});
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Container(height: 170, clipBehavior: Clip.antiAlias, decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xff081b3d), Color(0xff0057e7)])), child: Stack(children: [Positioned(right: -28, top: 8, bottom: 8, width: 210, child: product == null ? const Icon(Icons.devices_other_rounded, size: 120, color: Colors.white30) : Opacity(opacity: .92, child: ProductImage(product!))), Padding(padding: const EdgeInsets.all(20), child: SizedBox(width: 220, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('TECHSHOP', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: const Color(0xff38bdf8), fontWeight: FontWeight.w900, letterSpacing: 1.4)), const SizedBox(height: 8), const Text('Технологии для вашего ритма', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, height: 1.05)), const SizedBox(height: 8), Text('Выбирайте проверенную технику в одном месте', style: TextStyle(color: Colors.white70, fontSize: 12)), const Spacer(), FilledButton(onPressed: null, style: ButtonStyle(backgroundColor: WidgetStatePropertyAll(Colors.white)), child: Text('Смотреть каталог', style: TextStyle(color: Color(0xff0057e7), fontWeight: FontWeight.w800))) ])))])));
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+          height: 170,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                  colors: [Color(0xff081b3d), Color(0xff0057e7)])),
+          child: Stack(children: [
+            Positioned(
+                right: -28,
+                top: 8,
+                bottom: 8,
+                width: 210,
+                child: product == null
+                    ? const Icon(Icons.devices_other_rounded,
+                        size: 120, color: Colors.white30)
+                    : Opacity(opacity: .92, child: ProductImage(product!))),
+            Padding(
+                padding: const EdgeInsets.all(20),
+                child: SizedBox(
+                    width: 220,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('TECHSHOP',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                      color: const Color(0xff38bdf8),
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.4)),
+                          const SizedBox(height: 8),
+                          const Text('Технологии для вашего ритма',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.05)),
+                          const SizedBox(height: 8),
+                          Text('Выбирайте проверенную технику в одном месте',
+                              style: TextStyle(
+                                  color: Colors.white70, fontSize: 12)),
+                          const Spacer(),
+                          FilledButton(
+                              onPressed: null,
+                              style: ButtonStyle(
+                                  backgroundColor:
+                                      WidgetStatePropertyAll(Colors.white)),
+                              child: Text('Смотреть каталог',
+                                  style: TextStyle(
+                                      color: Color(0xff0057e7),
+                                      fontWeight: FontWeight.w800)))
+                        ])))
+          ])));
 }
 
 class CatalogSkeleton extends StatelessWidget {
@@ -325,23 +383,106 @@ class CatalogSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => GridView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: 6,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, mainAxisExtent: 252, mainAxisSpacing: 12, crossAxisSpacing: 12),
-      itemBuilder: (_, __) => Card(elevation: 0, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)))), const SizedBox(height: 12), Container(height: 12, width: 100, color: Theme.of(context).colorScheme.surfaceContainerHighest), const SizedBox(height: 8), Container(height: 16, width: 160, color: Theme.of(context).colorScheme.surfaceContainerHighest), const SizedBox(height: 12), Container(height: 20, width: 90, color: Theme.of(context).colorScheme.surfaceContainerHighest)]))));
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 260,
+          mainAxisExtent: 252,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12),
+      itemBuilder: (_, __) => Card(
+          elevation: 0,
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                        child: Container(
+                            decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(16)))),
+                    const SizedBox(height: 12),
+                    Container(
+                        height: 12,
+                        width: 100,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest),
+                    const SizedBox(height: 8),
+                    Container(
+                        height: 16,
+                        width: 160,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest),
+                    const SizedBox(height: 12),
+                    Container(
+                        height: 20,
+                        width: 90,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest)
+                  ]))));
 }
 
 class RecommendationStrip extends StatelessWidget {
   final String title;
   final List<Product> items;
-  const RecommendationStrip({required this.title, required this.items, super.key});
+  const RecommendationStrip(
+      {required this.title, required this.items, super.key});
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), const SizedBox(height: 8), SizedBox(height: 170, child: ListView.separated(padding: const EdgeInsets.symmetric(horizontal: 16), scrollDirection: Axis.horizontal, itemCount: items.length, separatorBuilder: (_, __) => const SizedBox(width: 10), itemBuilder: (_, i) => _RecommendationCard(product: items[i]))) ]));
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(title,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800))),
+        const SizedBox(height: 8),
+        SizedBox(
+            height: 170,
+            child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                scrollDirection: Axis.horizontal,
+                itemCount: items.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (_, i) => _RecommendationCard(product: items[i])))
+      ]));
 }
 
 class _RecommendationCard extends StatelessWidget {
   final Product product;
   const _RecommendationCard({required this.product});
   @override
-  Widget build(BuildContext context) => SizedBox(width: 148, child: Card(elevation: 0, clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductDetails(product, heroTag: 'recommend_${product.id}'))), child: Padding(padding: const EdgeInsets.all(8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: ProductImage(product)), const SizedBox(height: 6), Text(product.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)), Text(price(product.price), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))])))));
+  Widget build(BuildContext context) => SizedBox(
+      width: 148,
+      child: Card(
+          elevation: 0,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ProductDetails(product,
+                      heroTag: 'recommend_${product.id}'))),
+              child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: ProductImage(product)),
+                        const SizedBox(height: 6),
+                        Text(product.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 12)),
+                        Text(price(product.price),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 13))
+                      ])))));
 }
 
 class FavoritesScreen extends StatelessWidget {
@@ -595,7 +736,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         FutureBuilder<bool>(
             future: cubit.remote!.isAdmin,
             builder: (context, snapshot) => snapshot.data == true
-                ? Card(elevation: 0, child: ListTile(leading: const Icon(Icons.admin_panel_settings_outlined), title: const Text('Панель администратора'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScreen()))))
+                ? Card(
+                    elevation: 0,
+                    child: ListTile(
+                        leading:
+                            const Icon(Icons.admin_panel_settings_outlined),
+                        title: const Text('Панель администратора'),
+                        onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const AdminScreen()))))
                 : const SizedBox.shrink()),
       const SizedBox(height: 20),
       Text(tr('settings', lang),
@@ -612,8 +761,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const OrdersScreen()))),
-            ListTile(leading: const Icon(Icons.compare_arrows_outlined), title: const Text('Сравнение товаров'), subtitle: Text('${state.comparison.length}/3'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComparisonScreen(items: state.comparison)))),
-            if (state.recentlyViewed.isNotEmpty) ListTile(leading: const Icon(Icons.history), title: const Text('Недавно просмотренные'), subtitle: Text('${state.recentlyViewed.length} товаров')),
+            ListTile(
+                leading: const Icon(Icons.compare_arrows_outlined),
+                title: const Text('Сравнение товаров'),
+                subtitle: Text('${state.comparison.length}/3'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) =>
+                        ComparisonScreen(items: state.comparison)))),
+            if (state.recentlyViewed.isNotEmpty)
+              ListTile(
+                  leading: const Icon(Icons.history),
+                  title: const Text('Недавно просмотренные'),
+                  subtitle: Text('${state.recentlyViewed.length} товаров')),
             ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(tr('language', lang)),
@@ -677,7 +836,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       'Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}'),
                   subtitle: Text(
                       '${order.items.length} поз. • ${order.address}\n${order.status}'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order))),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => OrderDetailsScreen(order: order))),
                   trailing: Text(price(order.total),
                       style: const TextStyle(fontWeight: FontWeight.w800)),
                 ));
@@ -719,18 +879,24 @@ class ComparisonScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
-                        SizedBox(width: 72, height: 72, child: ProductImage(product)),
+                        SizedBox(
+                            width: 72,
+                            height: 72,
+                            child: ProductImage(product)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(product.title,
-                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800)),
                               Text(tr(product.category, language)),
                               Text(price(product.price),
-                                  style: const TextStyle(fontWeight: FontWeight.w800)),
-                              Text('Рейтинг: ${product.rating.toStringAsFixed(1)}'),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800)),
+                              Text(
+                                  'Рейтинг: ${product.rating.toStringAsFixed(1)}'),
                             ],
                           ),
                         ),
@@ -820,24 +986,65 @@ class OrderDetailsScreen extends StatelessWidget {
 class OrderDetailsScreen extends StatelessWidget {
   final ShopOrder order;
   const OrderDetailsScreen({required this.order, super.key});
-  static const steps = ['pending_payment', 'processing', 'shipped', 'delivered'];
+  static const steps = [
+    'pending_payment',
+    'processing',
+    'shipped',
+    'delivered'
+  ];
 
   @override
   Widget build(BuildContext context) {
     final current = steps.indexOf(order.status);
-    final cancellable = order.status == 'pending_payment' || order.status == 'processing';
+    final cancellable =
+        order.status == 'pending_payment' || order.status == 'processing';
     return Scaffold(
-      appBar: AppBar(title: Text('Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')),
+      appBar: AppBar(
+          title: Text(
+              'Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Статус доставки', style: Theme.of(context).textTheme.titleLarge),
-            for (var i = 0; i < steps.length; i++) ListTile(contentPadding: EdgeInsets.zero, leading: Icon(i == current ? Icons.radio_button_checked : i < current ? Icons.check_circle : Icons.circle_outlined), title: Text(steps[i])),
-          ]))),
+          Card(
+              child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Статус доставки',
+                            style: Theme.of(context).textTheme.titleLarge),
+                        for (var i = 0; i < steps.length; i++)
+                          ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(i == current
+                                  ? Icons.radio_button_checked
+                                  : i < current
+                                      ? Icons.check_circle
+                                      : Icons.circle_outlined),
+                              title: Text(steps[i])),
+                      ]))),
           const SizedBox(height: 12),
-          Card(child: Column(children: [for (final item in order.items) ListTile(title: Text(item.product.title), subtitle: Text('Количество: ${item.quantity}'), trailing: Text(price(item.total))), ListTile(title: const Text('Итого', style: TextStyle(fontWeight: FontWeight.w800)), trailing: Text(price(order.total), style: const TextStyle(fontWeight: FontWeight.w800)))])),
-          if (cancellable) OutlinedButton.icon(onPressed: () async { await context.read<ShopCubit>().remote?.cancelOrder(order.id); if (context.mounted) Navigator.pop(context); }, icon: const Icon(Icons.close), label: const Text('Отменить заказ')),
+          Card(
+              child: Column(children: [
+            for (final item in order.items)
+              ListTile(
+                  title: Text(item.product.title),
+                  subtitle: Text('Количество: ${item.quantity}'),
+                  trailing: Text(price(item.total))),
+            ListTile(
+                title: const Text('Итого',
+                    style: TextStyle(fontWeight: FontWeight.w800)),
+                trailing: Text(price(order.total),
+                    style: const TextStyle(fontWeight: FontWeight.w800)))
+          ])),
+          if (cancellable)
+            OutlinedButton.icon(
+                onPressed: () async {
+                  await context.read<ShopCubit>().remote?.cancelOrder(order.id);
+                  if (context.mounted) Navigator.pop(context);
+                },
+                icon: const Icon(Icons.close),
+                label: const Text('Отменить заказ')),
         ],
       ),
     );
