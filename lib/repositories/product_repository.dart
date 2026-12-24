@@ -1,5 +1,6 @@
 import '../models/product.dart';
 import '../services/api_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProductRepository {
   static const double usdToKzt = 500;
@@ -9,10 +10,17 @@ class ProductRepository {
 
   Future<List<Product>> fetch() async {
     final response = await api.getProducts(150);
-    return response.products.where((p) => categories.contains(p.category)).map((p) => Product(
+    final apiProducts = response.products.where((p) => categories.contains(p.category)).map((p) => Product(
       id: p.id, title: p.title, description: p.description, category: p.category,
       thumbnail: p.thumbnail, price: p.price * usdToKzt, rating: p.rating,
     )).toList();
+    try {
+      final remote = await FirebaseFirestore.instance.collection('products').get();
+      final custom = remote.docs.map((d) => Product.fromJson({'id': int.tryParse(d.id) ?? 0, ...d.data(), 'thumbnail': d.data()['image'] ?? ''}));
+      final result = <int, Product>{for (final p in apiProducts) p.id: p};
+      for (final p in custom) { result[p.id] = p; }
+      return result.values.toList();
+    } catch (_) { return apiProducts; }
   }
   static List<Product> filter(List<Product> products, String query, String? category, String order) {
     final q = query.trim().toLowerCase();

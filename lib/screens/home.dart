@@ -7,6 +7,7 @@ import '../models/product.dart';
 import '../repositories/product_repository.dart';
 import '../widgets/product_tile.dart';
 import '../models/order.dart';
+import 'admin_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -580,6 +581,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         },
                         child: Text(tr('save', lang)))),
               ]))),
+      if (cubit.remote != null)
+        FutureBuilder<bool>(
+            future: cubit.remote!.isAdmin,
+            builder: (context, snapshot) => snapshot.data == true
+                ? Card(elevation: 0, child: ListTile(leading: const Icon(Icons.admin_panel_settings_outlined), title: const Text('Панель администратора'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScreen()))))
+                : const SizedBox.shrink()),
       const SizedBox(height: 20),
       Text(tr('settings', lang),
           style: Theme.of(context)

@@ -90,6 +90,31 @@ class FirebaseService {
         .toList();
   }
 
+  Future<bool> get isAdmin async {
+    final user = auth.currentUser;
+    if (user == null) return false;
+    final token = await user.getIdTokenResult(true);
+    return token.claims?['admin'] == true;
+  }
+
+  Future<List<Product>> loadManagedProducts() async {
+    final snap = await db.collection('products').get();
+    return snap.docs.map((d) => Product.fromJson({'id': int.tryParse(d.id) ?? 0, ...d.data(), 'thumbnail': d.data()['image'] ?? d.data()['thumbnail'] ?? ''})).toList();
+  }
+
+  Future<void> saveManagedProduct(Product product) async {
+    await db.collection('products').doc('${product.id}').set({
+      'title': product.title, 'description': product.description, 'category': product.category,
+      'price': product.price, 'rating': product.rating, 'image': product.thumbnail,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<void> deleteManagedProduct(int id) => db.collection('products').doc('$id').delete();
+
+  Future<void> updateOrderStatus(String uid, String orderId, String status) =>
+      _collection(uid, 'orders').doc(orderId).update({'status': status, 'updatedAt': FieldValue.serverTimestamp()});
+
   Future<List<CartItem>> loadCart() async {
     final user = auth.currentUser;
     if (user == null) return [];
