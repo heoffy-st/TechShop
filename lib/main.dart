@@ -80,9 +80,9 @@ class TechShopApp extends StatelessWidget {
     final scheme = ColorScheme.fromSeed(seedColor: const Color(0xff0057e7), brightness: brightness);
     return ThemeData(useMaterial3:true, colorScheme:scheme,
       scaffoldBackgroundColor: brightness==Brightness.light?const Color(0xfff5f7fb):const Color(0xff081b3d),
-      inputDecorationTheme: InputDecorationTheme(
-        filled:true, border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide.none),
-      ),
+      fontFamily: 'Manrope',
+      cardTheme: CardThemeData(color: brightness == Brightness.light ? Colors.white : const Color(0xff102b54), elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      inputDecorationTheme: InputDecorationTheme(filled:true, fillColor: brightness == Brightness.light ? Colors.white : const Color(0xff102b54), border:OutlineInputBorder(borderRadius:BorderRadius.circular(14),borderSide:BorderSide.none), contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
       navigationBarTheme: NavigationBarThemeData(
         elevation:0, indicatorColor:scheme.primaryContainer,
         labelBehavior:NavigationDestinationLabelBehavior.alwaysShow),

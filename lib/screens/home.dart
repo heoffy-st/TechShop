@@ -150,38 +150,7 @@ class CatalogScreen extends StatelessWidget {
                   tooltip: 'Filters'),
             ])),
         const SizedBox(height: 12),
-        Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                        colors: [Color(0xff2563EB), Color(0xff38BDF8)]),
-                    borderRadius: BorderRadius.circular(20)),
-                child: Row(children: [
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text('TechShop',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 4),
-                        Text('Explore technology for everyday life',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                    color: Colors.white.withValues(alpha: .9)))
-                      ])),
-                  const Icon(Icons.devices_other_rounded,
-                      color: Colors.white, size: 42)
-                ]))),
+        _HeroBanner(product: state.products.isEmpty ? null : state.products.first),
         if (state.products.isNotEmpty)
           RecommendationStrip(
               title: 'Рекомендуем вам',
@@ -341,6 +310,13 @@ class CatalogScreen extends StatelessWidget {
                       ])
                     ]))));
   }
+}
+
+class _HeroBanner extends StatelessWidget {
+  final Product? product;
+  const _HeroBanner({this.product});
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Container(height: 170, clipBehavior: Clip.antiAlias, decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xff081b3d), Color(0xff0057e7)])), child: Stack(children: [Positioned(right: -28, top: 8, bottom: 8, width: 210, child: product == null ? const Icon(Icons.devices_other_rounded, size: 120, color: Colors.white30) : Opacity(opacity: .92, child: ProductImage(product!))), Padding(padding: const EdgeInsets.all(20), child: SizedBox(width: 220, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('TECHSHOP', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: const Color(0xff38bdf8), fontWeight: FontWeight.w900, letterSpacing: 1.4)), const SizedBox(height: 8), const Text('Технологии для вашего ритма', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, height: 1.05)), const SizedBox(height: 8), Text('Выбирайте проверенную технику в одном месте', style: TextStyle(color: Colors.white70, fontSize: 12)), const Spacer(), FilledButton(onPressed: null, style: ButtonStyle(backgroundColor: WidgetStatePropertyAll(Colors.white)), child: Text('Смотреть каталог', style: TextStyle(color: Color(0xff0057e7), fontWeight: FontWeight.w800))) ])))])));
 }
 
 class CatalogSkeleton extends StatelessWidget {
