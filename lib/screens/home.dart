@@ -70,11 +70,15 @@ class CatalogScreen extends StatelessWidget {
       return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Padding(padding:const EdgeInsets.fromLTRB(18,14,18,10),child:Text(tr('catalog',lang),
           style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w900,letterSpacing:-1))),
-        Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:TextField(
-          onChanged:cubit.search, decoration:InputDecoration(hintText:tr('search',lang),prefixIcon:const Icon(Icons.search_rounded),fillColor:scheme.surface))),
+        Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Row(children:[
+          Expanded(child:TextField(onChanged:cubit.search, decoration:InputDecoration(hintText:tr('search',lang),prefixIcon:const Icon(Icons.search_rounded),fillColor:scheme.surface))),
+          const SizedBox(width:8), IconButton.filledTonal(onPressed:()=>_showFilters(context,state,cubit,lang), icon:const Icon(Icons.tune_rounded), tooltip:'Filters'),
+        ])),
+        const SizedBox(height:12),
+        Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Container(width:double.infinity,padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff2563EB),Color(0xff38BDF8)]),borderRadius:BorderRadius.circular(20)),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('TechShop',style:Theme.of(context).textTheme.titleLarge?.copyWith(color:Colors.white,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text('Explore technology for everyday life',style:Theme.of(context).textTheme.bodyMedium?.copyWith(color:Colors.white.withOpacity(.9)))])),const Icon(Icons.devices_other_rounded,color:Colors.white,size:42)]))),
         SizedBox(height:62,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:16),
           children:[for(final cat in <String?>[null,...categories])Padding(padding:const EdgeInsets.only(right:8),child:
-            ChoiceChip(label:Text(tr(cat??'all',lang)),selected:state.category==cat,onSelected:(_)=>cubit.category(cat)))],
+            ChoiceChip(avatar:Icon(_categoryIcon(cat),size:18),label:Text(tr(cat??'all',lang)),selected:state.category==cat,onSelected:(_)=>cubit.category(cat)))],
         )),
         Padding(padding:const EdgeInsets.symmetric(horizontal:18),child:Row(children:[
           Expanded(child:Text('${tr('products',lang)} · ${state.visible.length}',style:TextStyle(color:scheme.onSurfaceVariant,fontWeight:FontWeight.w600))),
@@ -93,6 +97,11 @@ class CatalogScreen extends StatelessWidget {
         }),
       ]);
     });
+  }
+  IconData _categoryIcon(String? category)=>switch(category){'smartphones'=>Icons.smartphone_rounded,'laptops'=>Icons.laptop_mac_rounded,'tablets'=>Icons.tablet_android_rounded,'mobile-accessories'=>Icons.headphones_rounded,_=>Icons.apps_rounded};
+  Future<void> _showFilters(BuildContext context, CatalogState state, CatalogCubit cubit, String lang) async {
+    double? min=state.minPrice,max=state.maxPrice; String order=state.order; String? category=state.category;
+    await showModalBottomSheet(context:context,isScrollControlled:true,showDragHandle:true,builder:(context)=>StatefulBuilder(builder:(context,setModalState)=>Padding(padding:EdgeInsets.fromLTRB(20,8,20,MediaQuery.of(context).viewInsets.bottom+20),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text('Filters',style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.w800)),const SizedBox(height:16),DropdownButtonFormField<String?>(value:category,decoration:const InputDecoration(labelText:'Category'),items:[const DropdownMenuItem<String?>(value:null,child:Text('All')),for(final c in ProductRepository.categories)DropdownMenuItem(value:c,child:Text(tr(c,lang)))],onChanged:(v)=>setModalState(()=>category=v)),const SizedBox(height:12),Text('Maximum price: ${max?.toStringAsFixed(0) ?? 'Any'}'),Slider(value:max??500,min:0,max:500,divisions:20,onChanged:(v)=>setModalState(()=>max=v)),DropdownButtonFormField<String>(value:order,decoration:const InputDecoration(labelText:'Sort'),items:const [DropdownMenuItem(value:'default',child:Text('Default')),DropdownMenuItem(value:'low',child:Text('Price: low first')),DropdownMenuItem(value:'high',child:Text('Price: high first')),DropdownMenuItem(value:'rating',child:Text('Rating'))],onChanged:(v)=>setModalState(()=>order=v??'default')),const SizedBox(height:16),Row(children:[TextButton(onPressed:(){cubit.clearFilters();Navigator.pop(context);},child:const Text('Reset')),const Spacer(),FilledButton(onPressed:(){cubit.filters(category:category,minPrice:min,maxPrice:max,order:order);Navigator.pop(context);},child:const Text('Apply'))])]))));
   }
 }
 class FavoritesScreen extends StatelessWidget {

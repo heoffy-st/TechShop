@@ -55,7 +55,7 @@ class TechShopApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: _theme(Brightness.light), darkTheme:_theme(Brightness.dark),
       themeMode: state.dark ? ThemeMode.dark : ThemeMode.light,
-      home: firebaseReady ? const _AuthGate() : const HomeScreen(),
+      home: SplashScreen(firebaseReady: firebaseReady),
     ),
   );
   ThemeData _theme(Brightness brightness) {
@@ -75,4 +75,16 @@ class TechShopApp extends StatelessWidget {
 class _AuthGate extends StatelessWidget {
   const _AuthGate();
   @override Widget build(BuildContext context) => BlocListener<AuthCubit, AuthState>(listener: (context, state) { if (state.status == AuthStatus.signedIn) context.read<ShopCubit>().loadRemote(); if (state.status == AuthStatus.signedOut) context.read<ShopCubit>().clearUserData(); }, child: BlocBuilder<AuthCubit, AuthState>(builder: (_, state) => state.status == AuthStatus.signedIn ? const HomeScreen() : const AuthScreen()));
+}
+
+class SplashScreen extends StatefulWidget {
+  final bool firebaseReady;
+  const SplashScreen({super.key, required this.firebaseReady});
+  @override State<SplashScreen> createState() => _SplashScreenState();
+}
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+  @override void initState() { super.initState(); Future<void>.delayed(const Duration(milliseconds: 1000), () { if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.firebaseReady ? const _AuthGate() : const HomeScreen())); }); }
+  @override void dispose() { controller.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) => Scaffold(body: Center(child: ScaleTransition(scale: CurvedAnimation(parent: controller, curve: Curves.easeOutBack), child: Column(mainAxisSize: MainAxisSize.min, children: [Container(width: 78, height: 78, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.bolt_rounded, size: 46, color: Theme.of(context).colorScheme.onPrimary)), const SizedBox(height: 16), Text('TechShop', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900))])));
 }
