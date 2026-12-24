@@ -1,4 +1,46 @@
-// Compatibility facade while screens migrate to generated AppLocalizations.
 const strings = <String, List<String>>{
-  'catalog':['Каталог','Каталог','Catalog'],'favorites':['Избранное','Таңдаулылар','Favorites'],'cart':['Корзина','Себет','Cart'],'profile':['Профиль','Профиль','Profile'],'search':['Найти электронику','Электроника іздеу','Search electronics'],'all':['Все','Барлығы','All'],'smartphones':['Смартфоны','Смартфондар','Phones'],'laptops':['Ноутбуки','Ноутбуктер','Laptops'],'tablets':['Планшеты','Планшеттер','Tablets'],'mobile-accessories':['Аксессуары','Аксессуарлар','Accessories'],'sort':['Сортировка','Сұрыптау','Sort'],'default':['По умолчанию','Әдепкі','Default'],'low':['Сначала дешевле','Арзаны алдымен','Price: low first'],'high':['Сначала дороже','Қымбаты алдымен','Price: high first'],'rating':['По рейтингу','Рейтинг бойынша','Rating'],'error':['Не удалось загрузить каталог','Каталогты жүктеу мүмкін болмады','Unable to load catalog'],'retry':['Повторить','Қайталау','Try again'],'empty':['Ничего не найдено','Ештеңе табылмады','Nothing found'],'add':['В корзину','Себетке қосу','Add to cart'],'added':['Товар добавлен','Тауар себетке қосылды','Added to cart'],'description':['Описание','Сипаттама','Description'],'total':['Итого','Барлығы','Total'],'remove':['Удалить','Жою','Remove'],'emptyCart':['Корзина пока пуста','Себет әзірше бос','Your cart is empty'],'emptyFavorites':['Пока нет избранных товаров','Таңдаулы тауарлар жоқ','No favorites yet'],'settings':['Настройки','Баптаулар','Settings'],'language':['Язык','Тіл','Language'],'theme':['Тёмная тема','Қараңғы тақырып','Dark mode'],'name':['Имя','Аты','Name'],'phone':['Телефон','Телефон','Phone'],'save':['Сохранить','Сақтау','Save'],'saved':['Сохранено на устройстве','Құрылғыда сақталды','Saved on this device'],'guest':['Гость','Қонақ','Guest'],'delete':['Удалить товар','Тауарды жою','Remove item'],'products':['Товары','Тауарлар','Products'],'more':['Подробнее','Толығырақ','Details']};
-String tr(String key,String lang)=>strings[key]?[lang=='kk'?1:lang=='en'?2:0]??key;
+  'catalog': ['Каталог', 'Каталог', 'Catalog'],
+  'favorites': ['Избранное', 'Таңдаулылар', 'Favorites'],
+  'cart': ['Корзина', 'Себет', 'Cart'],
+  'profile': ['Профиль', 'Профиль', 'Profile'],
+  'search': ['Найти электронику', 'Электроника іздеу', 'Search electronics'],
+  'all': ['Все', 'Барлығы', 'All'],
+  'smartphones': ['Смартфоны', 'Смартфондар', 'Phones'],
+  'laptops': ['Ноутбуки', 'Ноутбуктер', 'Laptops'],
+  'tablets': ['Планшеты', 'Планшеттер', 'Tablets'],
+  'mobileAccessories': ['Аксессуары', 'Аксессуарлар', 'Accessories'],
+  'sort': ['Сортировка', 'Сұрыптау', 'Sort'],
+  'default': ['По умолчанию', 'Әдепкі', 'Default'],
+  'low': ['Сначала дешевле', 'Арзаны алдымен', 'Price: low first'],
+  'high': ['Сначала дороже', 'Қымбаты алдымен', 'Price: high first'],
+  'rating': ['По рейтингу', 'Рейтинг бойынша', 'Rating'],
+  'error': ['Не удалось загрузить каталог', 'Каталогты жүктеу мүмкін болмады', 'Unable to load catalog'],
+  'retry': ['Повторить', 'Қайталау', 'Try again'],
+  'empty': ['Ничего не найдено', 'Ештеңе табылмады', 'Nothing found'],
+  'add': ['В корзину', 'Себетке қосу', 'Add to cart'],
+  'added': ['Товар добавлен', 'Тауар себетке қосылды', 'Added to cart'],
+  'description': ['Описание', 'Сипаттама', 'Description'],
+  'total': ['Итого', 'Барлығы', 'Total'],
+  'remove': ['Удалить', 'Жою', 'Remove'],
+  'emptyCart': ['Корзина пока пуста', 'Себет әзірше бос', 'Your cart is empty'],
+  'emptyFavorites': ['Пока нет избранных товаров', 'Таңдаулы тауарлар жоқ', 'No favorites yet'],
+  'settings': ['Настройки', 'Баптаулар', 'Settings'],
+  'language': ['Язык', 'Тіл', 'Language'],
+  'theme': ['Тёмная тема', 'Қараңғы тақырып', 'Dark mode'],
+  'name': ['Имя', 'Аты', 'Name'],
+  'phone': ['Телефон', 'Телефон', 'Phone'],
+  'save': ['Сохранить', 'Сақтау', 'Save'],
+  'saved': ['Сохранено на устройстве', 'Құрылғыда сақталды', 'Saved on this device'],
+  'guest': ['Гость', 'Қонақ', 'Guest'],
+  'delete': ['Удалить товар', 'Тауарды жою', 'Remove item'],
+  'products': ['Товары', 'Тауарлар', 'Products'],
+  'more': ['Подробнее', 'Толығырақ', 'Details'],
+};
+
+String localizationKeyForCategory(String apiCategory) => switch (apiCategory) {
+      'mobile-accessories' => 'mobileAccessories',
+      _ => apiCategory,
+    };
+
+String tr(String key, String lang) =>
+    strings[localizationKeyForCategory(key)]?[lang == 'kk' ? 1 : lang == 'en' ? 2 : 0] ?? key;
