@@ -8,6 +8,7 @@ import '../repositories/product_repository.dart';
 import '../widgets/product_tile.dart';
 import '../models/order.dart';
 import 'admin_screen.dart';
+import 'tech_ai_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: false,
         actions: [
           IconButton(
-              onPressed: () => setState(() => index = 3),
+              onPressed: () => setState(() => index = 4),
               icon: const Icon(Icons.account_circle_outlined))
         ],
       ),
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
             FavoritesScreen(),
             CartScreen(),
             ProfileScreen(),
+            TechAiScreen(),
           ])),
       bottomNavigationBar: NavigationBar(
           selectedIndex: index,
@@ -79,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: const Icon(Icons.person_outline),
                 selectedIcon: const Icon(Icons.person),
                 label: tr('profile', lang)),
+          NavigationDestination(icon: const Icon(Icons.auto_awesome_outlined), selectedIcon: const Icon(Icons.auto_awesome), label: 'TechAI'),
           ]),
     );
   }

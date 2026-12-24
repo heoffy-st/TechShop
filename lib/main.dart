@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'firebase_options.dart';
 import 'cubit/catalog_cubit.dart';
 import 'cubit/shop_cubit.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   var firebaseReady = false;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await FirebaseAppCheck.instance.activate(androidProvider: AndroidProvider.debug);
     FirebaseMessaging.onBackgroundMessage(
       app_firebase.firebaseMessagingBackgroundHandler,
     );
