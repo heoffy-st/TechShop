@@ -2,13 +2,17 @@ import '../models/product.dart';
 import '../services/api_service.dart';
 
 class ProductRepository {
+  static const double usdToKzt = 500;
   final ApiService api;
   ProductRepository(this.api);
   static const categories = {'smartphones', 'laptops', 'tablets', 'mobile-accessories'};
 
   Future<List<Product>> fetch() async {
-    final response = await api.getProducts(0);
-    return response.products.where((p) => categories.contains(p.category)).toList();
+    final response = await api.getProducts(150);
+    return response.products.where((p) => categories.contains(p.category)).map((p) => Product(
+      id: p.id, title: p.title, description: p.description, category: p.category,
+      thumbnail: p.thumbnail, price: p.price * usdToKzt, rating: p.rating,
+    )).toList();
   }
   static List<Product> filter(List<Product> products, String query, String? category, String order) {
     final q = query.trim().toLowerCase();

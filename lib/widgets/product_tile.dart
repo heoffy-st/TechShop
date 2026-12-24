@@ -4,7 +4,7 @@ import '../models/product.dart';
 import '../cubit/shop_cubit.dart';
 import '../l10n/strings.dart';
 
-String price(double value) => '\$' + value.toStringAsFixed(2);
+String price(double value) => '${value.toStringAsFixed(0)} ₸';
 
 class ProductImage extends StatelessWidget {
   final Product product;

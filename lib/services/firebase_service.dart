@@ -16,6 +16,8 @@ class FirebaseService {
   Stream<User?> get userChanges => auth.userChanges();
   Future<UserCredential> signIn(String email, String password) => auth.signInWithEmailAndPassword(email: email, password: password);
   Future<UserCredential> register(String email, String password) => auth.createUserWithEmailAndPassword(email: email, password: password);
+  Future<void> sendPasswordReset(String email) => auth.sendPasswordResetEmail(email: email);
+  Future<void> sendEmailVerification() async => await auth.currentUser?.sendEmailVerification();
   Future<void> signOut() => auth.signOut();
 
   CollectionReference<Map<String, dynamic>> _collection(String uid, String name) => db.collection('users').doc(uid).collection(name);

@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/auth_cubit.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  final VoidCallback? onGuest;
+  const AuthScreen({super.key, this.onGuest});
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -12,6 +13,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final email = TextEditingController();
   final password = TextEditingController();
   bool register = false;
+  bool obscure = true;
 
   @override
   void dispose() {
@@ -44,17 +46,19 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 12),
                     Text('TechShop', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
                     const SizedBox(height: 32),
-                    Text(register ? 'Create account' : 'Welcome back', style: Theme.of(context).textTheme.titleLarge),
+                    Text(register ? 'Создать аккаунт' : 'С возвращением', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 16),
                     TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined))),
                     const SizedBox(height: 12),
-                    TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline))),
+                    TextField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Пароль', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => obscure = !obscure)))),
                     const SizedBox(height: 20),
                     FilledButton(
                       onPressed: state.status == AuthStatus.loading ? null : () => _submit(context),
-                      child: state.status == AuthStatus.loading ? const CircularProgressIndicator() : Text(register ? 'Register' : 'Sign in'),
+                      child: state.status == AuthStatus.loading ? const CircularProgressIndicator() : Text(register ? 'Зарегистрироваться' : 'Войти'),
                     ),
-                    TextButton(onPressed: () => setState(() => register = !register), child: Text(register ? 'Already have an account? Sign in' : 'Create an account')),
+                    if (!register) TextButton(onPressed: () => _resetPassword(context), child: const Text('Забыли пароль?')),
+                    TextButton(onPressed: () => setState(() => register = !register), child: Text(register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт')),
+                    if (widget.onGuest != null) OutlinedButton.icon(onPressed: widget.onGuest, icon: const Icon(Icons.explore_outlined), label: const Text('Продолжить как гость')),
                   ],
                 );
               },
@@ -67,7 +71,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _submit(BuildContext context) {
     if (email.text.trim().isEmpty || password.text.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid email and password of at least 6 characters')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Введите email и пароль минимум из 6 символов')));
       return;
     }
     final cubit = context.read<AuthCubit>();
@@ -76,5 +80,11 @@ class _AuthScreenState extends State<AuthScreen> {
     } else {
       cubit.signIn(email.text.trim(), password.text);
     }
+  }
+
+  Future<void> _resetPassword(BuildContext context) async {
+    if (!email.text.contains('@')) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Сначала укажите email'))); return; }
+    await context.read<AuthCubit>().resetPassword(email.text.trim());
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Письмо для восстановления отправлено')));
   }
 }

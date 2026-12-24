@@ -12,6 +12,11 @@ class AuthCubit extends Cubit<AuthState> {
   }
   Future<void> signIn(String email, String password) => _run(() => service.signIn(email, password));
   Future<void> register(String email, String password) => _run(() => service.register(email, password));
+  Future<void> resetPassword(String email) async {
+    emit(AuthState(AuthStatus.loading, user: state.user));
+    try { await service.sendPasswordReset(email); emit(const AuthState(AuthStatus.signedOut)); }
+    on FirebaseAuthException catch (e) { emit(AuthState(AuthStatus.failure, error: e.message)); }
+  }
   Future<void> signOut() async { await service.signOut(); emit(const AuthState(AuthStatus.signedOut)); }
   Future<void> _run(Future<UserCredential> Function() action) async { emit(AuthState(AuthStatus.loading, user: state.user)); try { final result = await action(); emit(AuthState(AuthStatus.signedIn, user: result.user)); } on FirebaseAuthException catch (e) { emit(AuthState(AuthStatus.failure, error: e.message)); } catch (e) { emit(AuthState(AuthStatus.failure, error: e.toString())); } }
 }
