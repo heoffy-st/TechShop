@@ -10,13 +10,13 @@ import '../models/order.dart';
 import 'admin_screen.dart';
 import 'tech_ai_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class _LegacyHomeScreen extends StatefulWidget {
+  const _LegacyHomeScreen({super.key});
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<_LegacyHomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<_LegacyHomeScreen> {
   int index = 0;
   @override
   Widget build(BuildContext context) {
@@ -86,6 +86,195 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedIcon: const Icon(Icons.auto_awesome),
                 label: 'TechAI'),
           ]),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenStateV2();
+}
+
+class _HomeScreenStateV2 extends State<HomeScreen> {
+  int tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final shop = context.watch<ShopCubit>().state;
+    final lang = shop.language;
+    final pages = <Widget>[
+      const _NewCatalogScreen(),
+      const FavoritesScreen(),
+      const CartScreen(),
+      const ProfileScreen(),
+      const TechAiScreen(),
+    ];
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: SafeArea(child: IndexedStack(index: tab, children: pages)),
+      bottomNavigationBar: NavigationBar(
+        height: 68,
+        selectedIndex: tab,
+        onDestinationSelected: (value) => setState(() => tab = value),
+        destinations: [
+          NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: tr('catalog', lang)),
+          NavigationDestination(
+              icon: const Icon(Icons.favorite_border),
+              selectedIcon: const Icon(Icons.favorite),
+              label: tr('favorites', lang)),
+          NavigationDestination(
+              icon: Badge(
+                  isLabelVisible: shop.count > 0,
+                  label: Text('${shop.count}'),
+                  child: const Icon(Icons.shopping_bag_outlined)),
+              selectedIcon: const Icon(Icons.shopping_bag),
+              label: tr('cart', lang)),
+          NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: tr('profile', lang)),
+          NavigationDestination(
+              icon: const Icon(Icons.auto_awesome_outlined),
+              selectedIcon: const Icon(Icons.auto_awesome),
+              label: 'TechAI'),
+        ],
+      ),
+    );
+  }
+}
+
+class _NewCatalogScreen extends StatelessWidget {
+  const _NewCatalogScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<CatalogCubit>().state;
+    final shop = context.watch<ShopCubit>().state;
+    final lang = shop.language;
+    final cubit = context.read<CatalogCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+          child: Row(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('TechShop',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w900)),
+                  Text(tr('products', lang),
+                      style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+              const Spacer(),
+              IconButton(
+                  onPressed: () {}, icon: const Icon(Icons.notifications_none)),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: TextField(
+            onChanged: cubit.search,
+            decoration: InputDecoration(
+              hintText: tr('search', lang),
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(
+                  onPressed: () => _showFilters(context, state, cubit, lang),
+                  icon: const Icon(Icons.tune)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 38,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final category in <String?>[
+                null,
+                ...ProductRepository.categories
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(tr(category ?? 'all', lang)),
+                    selected: state.category == category,
+                    onSelected: (_) => cubit.category(category),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: state.status == CatalogStatus.loading
+              ? const CatalogSkeleton()
+              : state.status == CatalogStatus.failure
+                  ? Center(child: Text(tr('error', lang)))
+                  : state.visible.isEmpty
+                      ? EmptyView(Icons.search_off, tr('empty', lang))
+                      : GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: .68,
+                          ),
+                          itemCount: state.visible.length,
+                          itemBuilder: (_, index) => ProductTile(
+                            state.visible[index],
+                            heroPrefix: 'new-catalog',
+                            key: ValueKey(state.visible[index].id),
+                          ),
+                        ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showFilters(BuildContext context, CatalogState state,
+      CatalogCubit cubit, String lang) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.apps),
+              title: Text(tr('all', lang)),
+              onTap: () {
+                cubit.category(null);
+                Navigator.pop(sheetContext);
+              },
+            ),
+            for (final category in ProductRepository.categories)
+              ListTile(
+                leading: const Icon(Icons.category_outlined),
+                title: Text(tr(category, lang)),
+                onTap: () {
+                  cubit.category(category);
+                  Navigator.pop(sheetContext);
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -189,8 +378,10 @@ class CatalogScreen extends StatelessWidget {
                   tooltip: tr('sort', lang),
                   onSelected: cubit.sort,
                   itemBuilder: (_) => ['default', 'low', 'high', 'rating']
-                      .map((s) =>
-                          PopupMenuItem(value: s, child: Text(tr(s == 'default' ? 'defaultOption' : s, lang))))
+                      .map((s) => PopupMenuItem(
+                          value: s,
+                          child: Text(
+                              tr(s == 'default' ? 'defaultOption' : s, lang))))
                       .toList(),
                   child: Row(children: [
                     Icon(Icons.sort, color: scheme.primary),
