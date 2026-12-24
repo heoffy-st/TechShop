@@ -36,12 +36,23 @@ Future<void> main() async {
   final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds:10),
       receiveTimeout: const Duration(seconds:15)));
   final firebaseService = firebaseReady ? app_firebase.FirebaseService() : null;
-  final providers = <BlocProvider>[ 
-    BlocProvider(create: (_) => ShopCubit(prefs, remote: firebaseService)),
-    BlocProvider(create: (_) => CatalogCubit(ProductRepository(ApiService(dio)))..load()),
-    if (firebaseReady) BlocProvider(create: (_) => AuthCubit(app_firebase.FirebaseService())),
-  ];
-  runApp(MultiBlocProvider(providers: providers, child: TechShopApp(firebaseReady: firebaseReady)));
+  runApp(
+    MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<ShopCubit>(
+          create: (_) => ShopCubit(prefs, remote: firebaseService),
+        ),
+        BlocProvider<CatalogCubit>(
+          create: (_) => CatalogCubit(ProductRepository(ApiService(dio)))..load(),
+        ),
+        if (firebaseReady)
+          BlocProvider<AuthCubit>(
+            create: (_) => AuthCubit(app_firebase.FirebaseService()),
+          ),
+      ],
+      child: TechShopApp(firebaseReady: firebaseReady),
+    ),
+  );
 }
 class TechShopApp extends StatelessWidget {
   final bool firebaseReady;
