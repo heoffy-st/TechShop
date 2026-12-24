@@ -3,12 +3,14 @@ class Product {
   final String title, description, category, thumbnail;
   final List<String> images;
   final double price, rating;
+  final int stock;
 
   const Product({
     required this.id, required this.title, required this.description,
     required this.category, required this.thumbnail, required this.price,
     required this.rating,
     this.images = const [],
+    this.stock = -1,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -20,11 +22,12 @@ class Product {
     price: (json['price'] as num).toDouble(),
     rating: (json['rating'] as num?)?.toDouble() ?? 0,
     images: (json['images'] as List<dynamic>?)?.whereType<String>().toList() ?? const [],
+    stock: (json['stock'] as num?)?.toInt() ?? -1,
   );
 
   Map<String, dynamic> toJson() => {
     'id': id, 'title': title, 'description': description, 'category': category,
-    'thumbnail': thumbnail, 'images': images, 'price': price, 'rating': rating,
+    'thumbnail': thumbnail, 'images': images, 'price': price, 'rating': rating, 'stock': stock,
   };
 }
 class ProductResponse {

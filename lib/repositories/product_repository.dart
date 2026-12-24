@@ -14,6 +14,7 @@ class ProductRepository {
       id: p.id, title: p.title, description: p.description, category: p.category,
       thumbnail: p.thumbnail, price: p.price * usdToKzt, rating: p.rating,
       images: p.images,
+      stock: p.stock,
     )).toList();
     try {
       final remote = await FirebaseFirestore.instance.collection('products').get();

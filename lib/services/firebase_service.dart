@@ -108,6 +108,7 @@ class FirebaseService {
     await db.collection('products').doc('${product.id}').set({
       'title': product.title, 'description': product.description, 'category': product.category,
       'price': product.price, 'rating': product.rating, 'image': product.thumbnail,
+      'stock': product.stock,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
@@ -213,6 +214,15 @@ class FirebaseService {
       'text': text.trim(),
       'createdAt': FieldValue.serverTimestamp()
     });
+  }
+  Future<void> updateReview({required int productId, required String reviewId, required int rating, required String text}) async {
+    final user = auth.currentUser; if (user == null) throw FirebaseAuthException(code: 'unauthenticated', message: 'Требуется вход');
+    await db.collection('productReviews').doc('$productId').collection('reviews').doc(reviewId).update({'rating': rating, 'text': text.trim(), 'updatedAt': FieldValue.serverTimestamp()});
+  }
+  Future<void> deleteReview({required int productId, required String reviewId}) => db.collection('productReviews').doc('$productId').collection('reviews').doc(reviewId).delete();
+  Future<void> cancelOrder(String orderId) async {
+    final user = auth.currentUser; if (user == null) throw FirebaseAuthException(code: 'unauthenticated', message: 'Требуется вход');
+    await _collection(user.uid, 'orders').doc(orderId).update({'status': 'cancelled'});
   }
 }
 

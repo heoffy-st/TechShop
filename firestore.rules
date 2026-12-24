@@ -39,7 +39,9 @@ service cloud.firestore {
           request.resource.data.total is number && request.resource.data.total >= 0 &&
           request.resource.data.status == 'pending_payment';
         allow update: if admin() || (owner(uid) &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus']));
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus', 'status']) &&
+          (request.resource.data.status == resource.data.status ||
+           (resource.data.status in ['pending_payment', 'processing'] && request.resource.data.status == 'cancelled')));
         allow delete: if admin();
       }
     }

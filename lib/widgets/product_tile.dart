@@ -72,8 +72,7 @@ class ProductTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => ProductDetails(product, heroTag: heroTag))),
+          onTap: () { context.read<ShopCubit>().recordView(product); Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductDetails(product, heroTag: heroTag))); },
           child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(
@@ -146,6 +145,7 @@ class ProductDetails extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('TechShop'), actions: [
+        IconButton(tooltip: 'Сравнить', onPressed: () => context.read<ShopCubit>().toggleComparison(product), icon: Icon(state.comparison.any((p) => p.id == product.id) ? Icons.compare_arrows : Icons.compare_arrows_outlined)),
         IconButton(
             onPressed: () => context.read<ShopCubit>().toggleFavorite(product),
             icon: Icon(

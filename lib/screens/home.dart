@@ -612,6 +612,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const OrdersScreen()))),
+            ListTile(leading: const Icon(Icons.compare_arrows_outlined), title: const Text('Сравнение товаров'), subtitle: Text('${state.comparison.length}/3'), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComparisonScreen(items: state.comparison)))),
+            if (state.recentlyViewed.isNotEmpty) ListTile(leading: const Icon(Icons.history), title: const Text('Недавно просмотренные'), subtitle: Text('${state.recentlyViewed.length} товаров')),
             ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(tr('language', lang)),
@@ -675,6 +677,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       'Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}'),
                   subtitle: Text(
                       '${order.items.length} поз. • ${order.address}\n${order.status}'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => OrderDetailsScreen(order: order))),
                   trailing: Text(price(order.total),
                       style: const TextStyle(fontWeight: FontWeight.w800)),
                 ));
@@ -683,4 +686,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
           },
         ),
       );
+}
+
+class ComparisonScreen extends StatelessWidget {
+  final List<Product> items;
+  const ComparisonScreen({required this.items, super.key});
+  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Сравнение товаров')), body: items.isEmpty ? const EmptyView(Icons.compare_arrows_outlined, 'Добавьте до трёх товаров для сравнения') : ListView(padding: const EdgeInsets.all(16), children: [for (final p in items) Card(child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [SizedBox(width: 72, height: 72, child: ProductImage(p)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(tr(p.category, context.read<ShopCubit>().state.language)), Text(price(p.price), style: const TextStyle(fontWeight: FontWeight.w800)), Text('Рейтинг: ${p.rating.toStringAsFixed(1)}')]))]))])]);
+}
+
+class OrderDetailsScreen extends StatelessWidget {
+  final ShopOrder order;
+  const OrderDetailsScreen({required this.order, super.key});
+  static const steps = ['pending_payment', 'processing', 'shipped', 'delivered'];
+  @override Widget build(BuildContext context) { final canCancel = order.status == 'pending_payment' || order.status == 'processing'; return Scaffold(appBar: AppBar(title: Text('Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')), body: ListView(padding: const EdgeInsets.all(16), children: [Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Статус доставки', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)), const SizedBox(height: 12), for (final step in steps) ListTile(contentPadding: EdgeInsets.zero, leading: Icon(step == order.status ? Icons.radio_button_checked : steps.indexOf(step) < steps.indexOf(order.status) ? Icons.check_circle : Icons.circle_outlined, color: step == order.status ? Theme.of(context).colorScheme.primary : null), title: Text(step),)]))), const SizedBox(height: 12), Card(child: Column(children: [for (final item in order.items) ListTile(title: Text(item.product.title), subtitle: Text('Количество: ${item.quantity}'), trailing: Text(price(item.total))), ListTile(title: const Text('Итого', style: TextStyle(fontWeight: FontWeight.w800)), trailing: Text(price(order.total), style: const TextStyle(fontWeight: FontWeight.w800)))])), if (canCancel) Padding(padding: const EdgeInsets.only(top: 12), child: OutlinedButton.icon(onPressed: () async { await context.read<ShopCubit>().remote?.cancelOrder(order.id); if (context.mounted) Navigator.pop(context); }, icon: const Icon(Icons.close), label: const Text('Отменить заказ'))) ])); }
 }

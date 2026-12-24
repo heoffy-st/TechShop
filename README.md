@@ -13,6 +13,31 @@
 - SharedPreferences для локальных настроек;
 - Android-платформа и generated Retrofit client.
 
+## Реализованные пользовательские сценарии
+
+- каталог DummyJSON через Retrofit/Dio с переводом цен в KZT и дополнительными товарами Firestore;
+- поиск, категории, сортировка, фильтры, рекомендации, просмотренные товары и сравнение до трёх товаров;
+- карточка товара с реальной галереей `images`, описанием, рейтингом, отзывами и быстрым добавлением в корзину;
+- локальная корзина с количеством, удалением и итоговой суммой;
+- создание заказа с адресом и способом доставки, demo-оплата, история заказов, детали и отмена до обработки;
+- Firebase Authentication с подтверждением email, восстановлением пароля, гостевым режимом и сессией;
+- TechAI через Firebase AI Logic/Gemini Developer API без API-ключа в приложении и локальным fallback-подбором;
+- админские CRUD-операции Firestore только по custom claim `admin`;
+- светлая/тёмная тема, App Check debug для Android, FCM и SharedPreferences.
+
+## Проверка
+
+```powershell
+flutter pub get
+flutter gen-l10n
+flutter analyze
+flutter test
+flutter build apk --debug
+flutter run -d 53983e97
+```
+
+Для Firebase Console отдельно включаются Email/Password, Firestore, App Check debug token и custom claim `admin`. Платёжная страница в `hosting/payment` демонстрационная и не принимает банковские данные.
+
 ## Структура
 
 `lib/models` — модели, `lib/screens` — экраны, `lib/widgets` — UI, `lib/cubit` — состояние, `lib/services` — API/Firebase, `lib/repositories` — доступ к данным, `lib/l10n` — локализация.

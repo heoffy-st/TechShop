@@ -7,11 +7,14 @@ import '../services/firebase_service.dart';
 class ShopState {
   final List<Product> favorites;
   final List<CartItem> cart;
+  final List<Product> recentlyViewed, comparison;
   final String language, name, phone;
   final bool dark;
   const ShopState(
       {this.favorites = const [],
       this.cart = const [],
+      this.recentlyViewed = const [],
+      this.comparison = const [],
       this.language = 'ru',
       this.name = '',
       this.phone = '',
@@ -22,6 +25,8 @@ class ShopState {
   ShopState copyWith(
           {List<Product>? favorites,
           List<CartItem>? cart,
+          List<Product>? recentlyViewed,
+          List<Product>? comparison,
           String? language,
           String? name,
           String? phone,
@@ -29,6 +34,8 @@ class ShopState {
       ShopState(
           favorites: favorites ?? this.favorites,
           cart: cart ?? this.cart,
+          recentlyViewed: recentlyViewed ?? this.recentlyViewed,
+          comparison: comparison ?? this.comparison,
           language: language ?? this.language,
           name: name ?? this.name,
           phone: phone ?? this.phone,
@@ -68,6 +75,8 @@ class ShopCubit extends Cubit<ShopState> {
     return ShopState(
         favorites: read('favorites', Product.fromJson),
         cart: read('cart', CartItem.fromJson),
+        recentlyViewed: read('recentlyViewed', Product.fromJson),
+        comparison: read('comparison', Product.fromJson),
         language: ['ru', 'kk', 'en'].contains(language) ? language : 'ru',
         dark: pref.getBool('dark') ?? false,
         name: pref.getString('name') ?? '',
@@ -88,6 +97,20 @@ class ShopCubit extends Cubit<ShopState> {
     // Use the value calculated before emit. Reading state here is easy to get
     // wrong when this method is called from a reactive widget.
     remote?.setFavorite(p, enabled);
+  }
+
+  void recordView(Product product) {
+    final items = [product, ...state.recentlyViewed.where((p) => p.id != product.id)].take(12).toList();
+    emit(state.copyWith(recentlyViewed: items));
+    preferences.setString('recentlyViewed', jsonEncode(items.map((p) => p.toJson()).toList()));
+  }
+
+  void toggleComparison(Product product) {
+    final items = [...state.comparison];
+    if (items.any((p) => p.id == product.id)) { items.removeWhere((p) => p.id == product.id); }
+    else if (items.length < 3) { items.add(product); }
+    emit(state.copyWith(comparison: items));
+    preferences.setString('comparison', jsonEncode(items.map((p) => p.toJson()).toList()));
   }
 
   void add(Product p) {
