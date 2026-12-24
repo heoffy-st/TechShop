@@ -101,22 +101,34 @@ class FirebaseService {
 
   Future<List<Product>> loadManagedProducts() async {
     final snap = await db.collection('products').get();
-    return snap.docs.map((d) => Product.fromJson({'id': int.tryParse(d.id) ?? 0, ...d.data(), 'thumbnail': d.data()['image'] ?? d.data()['thumbnail'] ?? ''})).toList();
+    return snap.docs
+        .map((d) => Product.fromJson({
+              'id': int.tryParse(d.id) ?? 0,
+              ...d.data(),
+              'thumbnail': d.data()['image'] ?? d.data()['thumbnail'] ?? ''
+            }))
+        .toList();
   }
 
   Future<void> saveManagedProduct(Product product) async {
     await db.collection('products').doc('${product.id}').set({
-      'title': product.title, 'description': product.description, 'category': product.category,
-      'price': product.price, 'rating': product.rating, 'image': product.thumbnail,
+      'title': product.title,
+      'description': product.description,
+      'category': product.category,
+      'price': product.price,
+      'rating': product.rating,
+      'image': product.thumbnail,
       'stock': product.stock,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
 
-  Future<void> deleteManagedProduct(int id) => db.collection('products').doc('$id').delete();
+  Future<void> deleteManagedProduct(int id) =>
+      db.collection('products').doc('$id').delete();
 
   Future<void> updateOrderStatus(String uid, String orderId, String status) =>
-      _collection(uid, 'orders').doc(orderId).update({'status': status, 'updatedAt': FieldValue.serverTimestamp()});
+      _collection(uid, 'orders').doc(orderId).update(
+          {'status': status, 'updatedAt': FieldValue.serverTimestamp()});
 
   Future<List<CartItem>> loadCart() async {
     final user = auth.currentUser;
@@ -215,14 +227,44 @@ class FirebaseService {
       'createdAt': FieldValue.serverTimestamp()
     });
   }
-  Future<void> updateReview({required int productId, required String reviewId, required int rating, required String text}) async {
-    final user = auth.currentUser; if (user == null) throw FirebaseAuthException(code: 'unauthenticated', message: 'Требуется вход');
-    await db.collection('productReviews').doc('$productId').collection('reviews').doc(reviewId).update({'rating': rating, 'text': text.trim(), 'updatedAt': FieldValue.serverTimestamp()});
+
+  Future<void> updateReview(
+      {required int productId,
+      required String reviewId,
+      required int rating,
+      required String text}) async {
+    final user = auth.currentUser;
+    if (user == null)
+      throw FirebaseAuthException(
+          code: 'unauthenticated', message: 'Требуется вход');
+    await db
+        .collection('productReviews')
+        .doc('$productId')
+        .collection('reviews')
+        .doc(reviewId)
+        .update({
+      'rating': rating,
+      'text': text.trim(),
+      'updatedAt': FieldValue.serverTimestamp()
+    });
   }
-  Future<void> deleteReview({required int productId, required String reviewId}) => db.collection('productReviews').doc('$productId').collection('reviews').doc(reviewId).delete();
+
+  Future<void> deleteReview(
+          {required int productId, required String reviewId}) =>
+      db
+          .collection('productReviews')
+          .doc('$productId')
+          .collection('reviews')
+          .doc(reviewId)
+          .delete();
   Future<void> cancelOrder(String orderId) async {
-    final user = auth.currentUser; if (user == null) throw FirebaseAuthException(code: 'unauthenticated', message: 'Требуется вход');
-    await _collection(user.uid, 'orders').doc(orderId).update({'status': 'cancelled'});
+    final user = auth.currentUser;
+    if (user == null)
+      throw FirebaseAuthException(
+          code: 'unauthenticated', message: 'Требуется вход');
+    await _collection(user.uid, 'orders')
+        .doc(orderId)
+        .update({'status': 'cancelled'});
   }
 }
 

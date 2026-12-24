@@ -100,17 +100,25 @@ class ShopCubit extends Cubit<ShopState> {
   }
 
   void recordView(Product product) {
-    final items = [product, ...state.recentlyViewed.where((p) => p.id != product.id)].take(12).toList();
+    final items = [
+      product,
+      ...state.recentlyViewed.where((p) => p.id != product.id)
+    ].take(12).toList();
     emit(state.copyWith(recentlyViewed: items));
-    preferences.setString('recentlyViewed', jsonEncode(items.map((p) => p.toJson()).toList()));
+    preferences.setString(
+        'recentlyViewed', jsonEncode(items.map((p) => p.toJson()).toList()));
   }
 
   void toggleComparison(Product product) {
     final items = [...state.comparison];
-    if (items.any((p) => p.id == product.id)) { items.removeWhere((p) => p.id == product.id); }
-    else if (items.length < 3) { items.add(product); }
+    if (items.any((p) => p.id == product.id)) {
+      items.removeWhere((p) => p.id == product.id);
+    } else if (items.length < 3) {
+      items.add(product);
+    }
     emit(state.copyWith(comparison: items));
-    preferences.setString('comparison', jsonEncode(items.map((p) => p.toJson()).toList()));
+    preferences.setString(
+        'comparison', jsonEncode(items.map((p) => p.toJson()).toList()));
   }
 
   void add(Product p) {

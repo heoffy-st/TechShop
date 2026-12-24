@@ -5,7 +5,14 @@ import '../cubit/shop_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/review.dart';
 
-String price(double value) => '${value.toStringAsFixed(0)} ₸';
+String price(double value) {
+  final digits = value.toStringAsFixed(0);
+  final grouped = digits.replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (match) => '${match[1]}\u00a0',
+  );
+  return '$grouped ₸';
+}
 
 class ProductImage extends StatelessWidget {
   final Product product;
@@ -35,8 +42,10 @@ class ProductImage extends StatelessWidget {
 class ProductGallery extends StatefulWidget {
   final Product product;
   const ProductGallery(this.product, {super.key});
-  @override State<ProductGallery> createState() => _ProductGalleryState();
+  @override
+  State<ProductGallery> createState() => _ProductGalleryState();
 }
+
 class _ProductGalleryState extends State<ProductGallery> {
   int index = 0;
   @override
@@ -56,11 +65,32 @@ class _ProductGalleryState extends State<ProductGallery> {
             onPageChanged: (value) => setState(() => index = value),
             itemBuilder: (context, imageIndex) => Hero(
               tag: '${widget.product.id}_gallery_$imageIndex',
-              child: Image.network(
-                images[imageIndex],
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.devices_other_rounded, size: 72),
+              child: GestureDetector(
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (dialogContext) => Dialog.fullscreen(
+                    child: Stack(children: [
+                      Positioned.fill(
+                          child: InteractiveViewer(
+                        minScale: .8,
+                        maxScale: 5,
+                        child: Image.network(images[imageIndex],
+                            fit: BoxFit.contain),
+                      )),
+                      SafeArea(
+                          child: IconButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        icon: const Icon(Icons.close),
+                      )),
+                    ]),
+                  ),
+                ),
+                child: Image.network(
+                  images[imageIndex],
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.devices_other_rounded, size: 72),
+                ),
               ),
             ),
           ),
@@ -108,13 +138,19 @@ class ProductTile extends StatelessWidget {
     final state = context.watch<ShopCubit>().state;
     final scheme = Theme.of(context).colorScheme;
     final heroTag = '${heroPrefix}_${product.id}';
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
+    return Material(
+      color: scheme.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
+      ),
       child: InkWell(
-          onTap: () { context.read<ShopCubit>().recordView(product); Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductDetails(product, heroTag: heroTag))); },
+          onTap: () {
+            context.read<ShopCubit>().recordView(product);
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ProductDetails(product, heroTag: heroTag)));
+          },
           child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(
@@ -144,11 +180,11 @@ class ProductTile extends StatelessWidget {
                                       .toggleFavorite(product)))),
                     ])),
                     const SizedBox(height: 8),
-                    Text(tr(product.category, state.language),
+                    Text(price(product.price),
                         style: TextStyle(
                             color: scheme.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700)),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
                     Text(product.title,
                         maxLines: 2,
@@ -163,10 +199,16 @@ class ProductTile extends StatelessWidget {
                           style: const TextStyle(fontSize: 12))
                     ]),
                     Row(children: [
-                      Expanded(
-                          child: Text(price(product.price),
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16))),
+                      IconButton(
+                          onPressed: () => context
+                              .read<ShopCubit>()
+                              .toggleComparison(product),
+                          icon: Icon(Icons.compare_arrows,
+                              color: state.comparison
+                                      .any((p) => p.id == product.id)
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant)),
+                      const Spacer(),
                       IconButton.filled(
                           onPressed: () => addToCart(context, product),
                           icon: const Icon(Icons.add_shopping_cart, size: 19),
@@ -187,7 +229,13 @@ class ProductDetails extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('TechShop'), actions: [
-        IconButton(tooltip: 'Сравнить', onPressed: () => context.read<ShopCubit>().toggleComparison(product), icon: Icon(state.comparison.any((p) => p.id == product.id) ? Icons.compare_arrows : Icons.compare_arrows_outlined)),
+        IconButton(
+            tooltip: 'Сравнить',
+            onPressed: () =>
+                context.read<ShopCubit>().toggleComparison(product),
+            icon: Icon(state.comparison.any((p) => p.id == product.id)
+                ? Icons.compare_arrows
+                : Icons.compare_arrows_outlined)),
         IconButton(
             onPressed: () => context.read<ShopCubit>().toggleFavorite(product),
             icon: Icon(
@@ -215,16 +263,39 @@ class ProductDetails extends StatelessWidget {
           const SizedBox(width: 12),
           const Icon(Icons.check_circle_outline, size: 18, color: Colors.green),
           const SizedBox(width: 4),
-          const Text('В наличии')
+          Text(product.stock == 0
+              ? (state.language == 'kk'
+                  ? 'Қоймада жоқ'
+                  : state.language == 'en'
+                      ? 'Out of stock'
+                      : 'Нет в наличии')
+              : product.stock < 0
+                  ? (state.language == 'kk'
+                      ? 'Қолжетімділігін нақтылаңыз'
+                      : state.language == 'en'
+                          ? 'Check availability'
+                          : 'Уточните наличие')
+                  : (state.language == 'kk'
+                      ? 'Қоймада бар'
+                      : state.language == 'en'
+                          ? 'In stock'
+                          : 'В наличии'))
         ]),
         const SizedBox(height: 20),
-        Text('Характеристики', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text('Характеристики',
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        Card(elevation: 0, child: Column(children: [
-          _specRow(context, 'Категория', tr(product.category, state.language)),
-          _specRow(context, 'Рейтинг', product.rating.toStringAsFixed(1)),
-          _specRow(context, 'Цена', price(product.price)),
-        ])),
+        Card(
+            elevation: 0,
+            child: Column(children: [
+              _specRow(
+                  context, 'Категория', tr(product.category, state.language)),
+              _specRow(context, 'Рейтинг', product.rating.toStringAsFixed(1)),
+              _specRow(context, 'Цена', price(product.price)),
+            ])),
         const SizedBox(height: 20),
         Text(tr('description', state.language),
             style: Theme.of(context).textTheme.titleLarge),

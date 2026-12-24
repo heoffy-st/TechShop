@@ -12,5 +12,6 @@ abstract class ApiService {
   @GET('/products/{id}')
   Future<Product> getProduct(@Path('id') int id);
   @GET('/products/search')
-  Future<ProductResponse> search(@Query('q') String query, @Query('limit') int limit);
+  Future<ProductResponse> search(
+      @Query('q') String query, @Query('limit') int limit);
 }

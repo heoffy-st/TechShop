@@ -104,30 +104,52 @@ class TechShopApp extends StatelessWidget {
         ),
       );
   ThemeData _theme(Brightness brightness) {
+    final light = brightness == Brightness.light;
     final scheme = ColorScheme.fromSeed(
-        seedColor: const Color(0xff0057e7), brightness: brightness);
+      seedColor: const Color(0xff0057e7),
+      brightness: brightness,
+    ).copyWith(
+      primary: light ? const Color(0xff0057e7) : const Color(0xff8bb7ff),
+      onPrimary: light ? Colors.white : const Color(0xff08234d),
+      surface: light ? Colors.white : const Color(0xff151d2b),
+      onSurface: light ? const Color(0xff111827) : const Color(0xfff1f5f9),
+      onSurfaceVariant:
+          light ? const Color(0xff667085) : const Color(0xffa5afbf),
+      outlineVariant: light ? const Color(0xffe5e7eb) : const Color(0xff303c4f),
+      error: const Color(0xffdc2626),
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: brightness == Brightness.light
-          ? const Color(0xfff5f7fb)
-          : const Color(0xff081b3d),
+          ? const Color(0xfff6f7fa)
+          : const Color(0xff0d1420),
       fontFamily: 'Manrope',
       cardTheme: CardThemeData(
           color: brightness == Brightness.light
               ? Colors.white
-              : const Color(0xff102b54),
+              : const Color(0xff151d2b),
           elevation: 0,
           margin: EdgeInsets.zero,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      )),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      )),
       inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: brightness == Brightness.light
               ? Colors.white
-              : const Color(0xff102b54),
+              : const Color(0xff151d2b),
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
