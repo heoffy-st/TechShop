@@ -23,7 +23,7 @@ Future<void> main() async {
   var firebaseReady = false;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    await FirebaseAppCheck.instance.activate(androidProvider: AndroidProvider.debug);
+    await FirebaseAppCheck.instance.activate(providerAndroid: AndroidProvider.debug);
     FirebaseMessaging.onBackgroundMessage(
       app_firebase.firebaseMessagingBackgroundHandler,
     );
@@ -32,7 +32,9 @@ Future<void> main() async {
       if (route == 'cart') navigatorKey.currentState?.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeScreen()), (r) => false);
     });
     firebaseReady = true;
-  } catch (_) {
+  } catch (error, stack) {
+    debugPrint('TechShop Firebase initialization failed: $error');
+    debugPrintStack(stackTrace: stack);
     // The app remains usable in local/demo mode until google-services.json is added.
   }
   final prefs = await SharedPreferences.getInstance();
@@ -75,9 +77,9 @@ class TechShopApp extends StatelessWidget {
     ),
   );
   ThemeData _theme(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xff2563eb), brightness: brightness);
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xff0057e7), brightness: brightness);
     return ThemeData(useMaterial3:true, colorScheme:scheme,
-      scaffoldBackgroundColor: brightness==Brightness.light?const Color(0xfff6f8fc):null,
+      scaffoldBackgroundColor: brightness==Brightness.light?const Color(0xfff5f7fb):const Color(0xff081b3d),
       inputDecorationTheme: InputDecorationTheme(
         filled:true, border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide.none),
       ),

@@ -22,6 +22,8 @@ class FirebaseService {
       auth.signInWithEmailAndPassword(email: email, password: password);
   Future<UserCredential> register(String email, String password) =>
       auth.createUserWithEmailAndPassword(email: email, password: password);
+  Future<void> resendVerificationEmail() async =>
+      await auth.currentUser?.sendEmailVerification();
   Future<void> sendPasswordReset(String email) =>
       auth.sendPasswordResetEmail(email: email);
   Future<void> sendEmailVerification() async =>
