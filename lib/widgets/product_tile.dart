@@ -39,10 +39,52 @@ class ProductGallery extends StatefulWidget {
 }
 class _ProductGalleryState extends State<ProductGallery> {
   int index = 0;
-  @override Widget build(BuildContext context) {
-    final images = <String>{widget.product.thumbnail, ...widget.product.images}.where((x) => x.isNotEmpty).toList();
+  @override
+  Widget build(BuildContext context) {
+    final images = <String>{
+      widget.product.thumbnail,
+      ...widget.product.images,
+    }.where((image) => image.isNotEmpty).toList();
+
     if (images.length <= 1) return ProductImage(widget.product);
-    return Column(children: [Expanded(child: PageView.builder(itemCount: images.length, onPageChanged: (v) => setState(() => index = v), itemBuilder: (_, i) => Hero(tag: '${widget.product.id}_gallery_$i', child: Image.network(images[i], fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.devices_other_rounded, size: 72)))), const SizedBox(height: 8), Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (var i = 0; i < images.length; i++) Container(width: i == index ? 18 : 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 3), decoration: BoxDecoration(color: i == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(8)))])]);
+
+    return Column(
+      children: [
+        Expanded(
+          child: PageView.builder(
+            itemCount: images.length,
+            onPageChanged: (value) => setState(() => index = value),
+            itemBuilder: (context, imageIndex) => Hero(
+              tag: '${widget.product.id}_gallery_$imageIndex',
+              child: Image.network(
+                images[imageIndex],
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.devices_other_rounded, size: 72),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < images.length; i++)
+              Container(
+                width: i == index ? 18 : 6,
+                height: 6,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: i == index
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -209,7 +251,24 @@ class ProductDetails extends StatelessWidget {
     );
   }
 
-  Widget _specRow(BuildContext context, String label, String value) => Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), child: Row(children: [Expanded(child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)), Text(value, style: const TextStyle(fontWeight: FontWeight.w700))]));
+  Widget _specRow(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
 }
 
 class _Reviews extends StatefulWidget {
