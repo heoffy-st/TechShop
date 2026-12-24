@@ -13,6 +13,7 @@ class ProductRepository {
     final apiProducts = response.products.where((p) => categories.contains(p.category)).map((p) => Product(
       id: p.id, title: p.title, description: p.description, category: p.category,
       thumbnail: p.thumbnail, price: p.price * usdToKzt, rating: p.rating,
+      images: p.images,
     )).toList();
     try {
       final remote = await FirebaseFirestore.instance.collection('products').get();

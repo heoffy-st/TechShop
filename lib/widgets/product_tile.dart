@@ -32,6 +32,20 @@ class ProductImage extends StatelessWidget {
       );
 }
 
+class ProductGallery extends StatefulWidget {
+  final Product product;
+  const ProductGallery(this.product, {super.key});
+  @override State<ProductGallery> createState() => _ProductGalleryState();
+}
+class _ProductGalleryState extends State<ProductGallery> {
+  int index = 0;
+  @override Widget build(BuildContext context) {
+    final images = <String>{widget.product.thumbnail, ...widget.product.images}.where((x) => x.isNotEmpty).toList();
+    if (images.length <= 1) return ProductImage(widget.product);
+    return Column(children: [Expanded(child: PageView.builder(itemCount: images.length, onPageChanged: (v) => setState(() => index = v), itemBuilder: (_, i) => Hero(tag: '${widget.product.id}_gallery_$i', child: Image.network(images[i], fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.devices_other_rounded, size: 72)))), const SizedBox(height: 8), Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (var i = 0; i < images.length; i++) Container(width: i == index ? 18 : 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 3), decoration: BoxDecoration(color: i == index ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(8)))])]);
+  }
+}
+
 void addToCart(BuildContext context, Product product) {
   final shop = context.read<ShopCubit>();
   shop.add(product);
@@ -141,9 +155,7 @@ class ProductDetails extends StatelessWidget {
                 color: state.isFavorite(product.id) ? Colors.redAccent : null)),
       ]),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-        SizedBox(
-            height: 300,
-            child: Hero(tag: heroTag, child: ProductImage(product))),
+        SizedBox(height: 320, child: ProductGallery(product)),
         const SizedBox(height: 24),
         Text(tr(product.category, state.language),
             style:
@@ -157,8 +169,20 @@ class ProductDetails extends StatelessWidget {
         const SizedBox(height: 12),
         Row(children: [
           const Icon(Icons.star_rounded, color: Colors.amber),
-          Text(product.rating.toStringAsFixed(1))
+          Text(product.rating.toStringAsFixed(1)),
+          const SizedBox(width: 12),
+          const Icon(Icons.check_circle_outline, size: 18, color: Colors.green),
+          const SizedBox(width: 4),
+          const Text('В наличии')
         ]),
+        const SizedBox(height: 20),
+        Text('Характеристики', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Card(elevation: 0, child: Column(children: [
+          _specRow(context, 'Категория', tr(product.category, state.language)),
+          _specRow(context, 'Рейтинг', product.rating.toStringAsFixed(1)),
+          _specRow(context, 'Цена', price(product.price)),
+        ])),
         const SizedBox(height: 20),
         Text(tr('description', state.language),
             style: Theme.of(context).textTheme.titleLarge),
@@ -184,6 +208,8 @@ class ProductDetails extends StatelessWidget {
               ]))),
     );
   }
+
+  Widget _specRow(BuildContext context, String label, String value) => Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), child: Row(children: [Expanded(child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)), Text(value, style: const TextStyle(fontWeight: FontWeight.w700))]));
 }
 
 class _Reviews extends StatefulWidget {
