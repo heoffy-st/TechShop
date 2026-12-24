@@ -27,3 +27,4 @@ dev_dependencies:
   retrofit_generator: ^10.3.4
 flutter:
   uses-material-design: true
+  generate: true

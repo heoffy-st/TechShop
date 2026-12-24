@@ -23,7 +23,9 @@ Future<void> main() async {
   var firebaseReady = false;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    await FirebaseAppCheck.instance.activate(providerAndroid: AndroidProvider.debug);
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: AndroidDebugProvider(),
+    );
     FirebaseMessaging.onBackgroundMessage(
       app_firebase.firebaseMessagingBackgroundHandler,
     );
