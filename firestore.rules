@@ -1,8 +1,8 @@
-// Draft for phase 2. Test with Firebase Emulator before deployment.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function admin() { return request.auth != null && request.auth.token.admin == true; }
     function validProduct() {
       return request.resource.data.title is string &&
         request.resource.data.price is number && request.resource.data.price >= 0 &&
@@ -11,7 +11,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if owner(uid);
       allow create: if owner(uid) &&
-        request.resource.data.keys().hasOnly(['name','email','phone','createdAt','fcmToken']) &&
+        request.resource.data.keys().hasOnly(['name','email','phone','createdAt','fcmToken','updatedAt']) &&
         request.resource.data.name is string &&
         request.resource.data.phone is string &&
         request.resource.data.email == request.auth.token.email &&
@@ -30,6 +30,29 @@ service cloud.firestore {
           request.resource.data.keys().hasOnly(['title','price','image','quantity']) &&
           request.resource.data.quantity is int && request.resource.data.quantity > 0;
       }
+      match /addresses/{addressId} {
+        allow read, write: if owner(uid);
+      }
+      match /orders/{orderId} {
+        allow read: if owner(uid) || admin();
+        allow create: if owner(uid) && request.resource.data.userId == uid &&
+          request.resource.data.total is number && request.resource.data.total >= 0 &&
+          request.resource.data.status == 'pending_payment';
+        allow update: if admin() || (owner(uid) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus']));
+        allow delete: if admin();
+      }
+    }
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if admin();
+    }
+    match /productReviews/{productId}/reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid &&
+        request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
+        request.resource.data.text is string && request.resource.data.text.size() <= 2000;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
     }
   }
 }
