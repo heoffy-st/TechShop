@@ -688,15 +688,167 @@ class _OrdersScreenState extends State<OrdersScreen> {
       );
 }
 
+/* Legacy compact order widgets retained below for reference during migration.
 class ComparisonScreen extends StatelessWidget {
   final List<Product> items;
   const ComparisonScreen({required this.items, super.key});
   @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Сравнение товаров')), body: items.isEmpty ? const EmptyView(Icons.compare_arrows_outlined, 'Добавьте до трёх товаров для сравнения') : ListView(padding: const EdgeInsets.all(16), children: [for (final p in items) Card(child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [SizedBox(width: 72, height: 72, child: ProductImage(p)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(tr(p.category, context.read<ShopCubit>().state.language)), Text(price(p.price), style: const TextStyle(fontWeight: FontWeight.w800)), Text('Рейтинг: ${p.rating.toStringAsFixed(1)}')]))]))])]);
 }
+*/
 
+class ComparisonScreen extends StatelessWidget {
+  final List<Product> items;
+  const ComparisonScreen({required this.items, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final language = context.read<ShopCubit>().state.language;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Сравнение товаров')),
+      body: items.isEmpty
+          ? const EmptyView(Icons.compare_arrows_outlined,
+              'Добавьте до трёх товаров для сравнения')
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final product = items[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        SizedBox(width: 72, height: 72, child: ProductImage(product)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product.title,
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                              Text(tr(product.category, language)),
+                              Text(price(product.price),
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                              Text('Рейтинг: ${product.rating.toStringAsFixed(1)}'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+/*
+class OrderDetailsScreen extends StatelessWidget {
+  final ShopOrder order;
+  const OrderDetailsScreen({required this.order, super.key});
+  static const steps = ['pending_payment', 'processing', 'shipped', 'delivered'];
+
+  @override
+  Widget build(BuildContext context) {
+    final canCancel = order.status == 'pending_payment' || order.status == 'processing';
+    final currentIndex = steps.indexOf(order.status);
+    return Scaffold(
+      appBar: AppBar(title: Text('Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Статус доставки', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < steps.length; i++)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(i == currentIndex
+                          ? Icons.radio_button_checked
+                          : i < currentIndex
+                              ? Icons.check_circle
+                              : Icons.circle_outlined),
+                      title: Text(steps[i]),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                for (final item in order.items)
+                  ListTile(
+                    title: Text(item.product.title),
+                    subtitle: Text('Количество: ${item.quantity}'),
+                    trailing: Text(price(item.total)),
+                  ),
+                ListTile(
+                  title: const Text('Итого', style: TextStyle(fontWeight: FontWeight.w800)),
+                  trailing: Text(price(order.total), style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+          ),
+          if (canCancel)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await context.read<ShopCubit>().remote?.cancelOrder(order.id);
+                  if (context.mounted) Navigator.pop(context);
+                },
+                icon: const Icon(Icons.close),
+                label: const Text('Отменить заказ'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+*/
+
+class OrderDetailsScreen extends StatelessWidget {
+  final ShopOrder order;
+  const OrderDetailsScreen({required this.order, super.key});
+  static const steps = ['pending_payment', 'processing', 'shipped', 'delivered'];
+
+  @override
+  Widget build(BuildContext context) {
+    final current = steps.indexOf(order.status);
+    final cancellable = order.status == 'pending_payment' || order.status == 'processing';
+    return Scaffold(
+      appBar: AppBar(title: Text('Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Статус доставки', style: Theme.of(context).textTheme.titleLarge),
+            for (var i = 0; i < steps.length; i++) ListTile(contentPadding: EdgeInsets.zero, leading: Icon(i == current ? Icons.radio_button_checked : i < current ? Icons.check_circle : Icons.circle_outlined), title: Text(steps[i])),
+          ]))),
+          const SizedBox(height: 12),
+          Card(child: Column(children: [for (final item in order.items) ListTile(title: Text(item.product.title), subtitle: Text('Количество: ${item.quantity}'), trailing: Text(price(item.total))), ListTile(title: const Text('Итого', style: TextStyle(fontWeight: FontWeight.w800)), trailing: Text(price(order.total), style: const TextStyle(fontWeight: FontWeight.w800)))])),
+          if (cancellable) OutlinedButton.icon(onPressed: () async { await context.read<ShopCubit>().remote?.cancelOrder(order.id); if (context.mounted) Navigator.pop(context); }, icon: const Icon(Icons.close), label: const Text('Отменить заказ')),
+        ],
+      ),
+    );
+  }
+}
+
+/*
 class OrderDetailsScreen extends StatelessWidget {
   final ShopOrder order;
   const OrderDetailsScreen({required this.order, super.key});
   static const steps = ['pending_payment', 'processing', 'shipped', 'delivered'];
   @override Widget build(BuildContext context) { final canCancel = order.status == 'pending_payment' || order.status == 'processing'; return Scaffold(appBar: AppBar(title: Text('Заказ ${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}')), body: ListView(padding: const EdgeInsets.all(16), children: [Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Статус доставки', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)), const SizedBox(height: 12), for (final step in steps) ListTile(contentPadding: EdgeInsets.zero, leading: Icon(step == order.status ? Icons.radio_button_checked : steps.indexOf(step) < steps.indexOf(order.status) ? Icons.check_circle : Icons.circle_outlined, color: step == order.status ? Theme.of(context).colorScheme.primary : null), title: Text(step),)]))), const SizedBox(height: 12), Card(child: Column(children: [for (final item in order.items) ListTile(title: Text(item.product.title), subtitle: Text('Количество: ${item.quantity}'), trailing: Text(price(item.total))), ListTile(title: const Text('Итого', style: TextStyle(fontWeight: FontWeight.w800)), trailing: Text(price(order.total), style: const TextStyle(fontWeight: FontWeight.w800)))])), if (canCancel) Padding(padding: const EdgeInsets.only(top: 12), child: OutlinedButton.icon(onPressed: () async { await context.read<ShopCubit>().remote?.cancelOrder(order.id); if (context.mounted) Navigator.pop(context); }, icon: const Icon(Icons.close), label: const Text('Отменить заказ'))) ])); }
 }
+*/
