@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../models/product.dart';
 import '../models/order.dart';
+import '../models/review.dart';
 import '../firebase_options.dart';
 
 class FirebaseService {
@@ -152,6 +153,39 @@ class FirebaseService {
         .orderBy('createdAt', descending: true)
         .get();
     return snap.docs.map(ShopOrder.fromDoc).toList();
+  }
+
+  Future<List<ProductReview>> loadReviews(int productId) async {
+    final snap = await db
+        .collection('productReviews')
+        .doc('$productId')
+        .collection('reviews')
+        .orderBy('createdAt', descending: true)
+        .limit(50)
+        .get();
+    return snap.docs.map(ProductReview.fromDoc).toList();
+  }
+
+  Future<void> addReview(
+      {required int productId,
+      required int rating,
+      required String text}) async {
+    final user = auth.currentUser;
+    if (user == null)
+      throw FirebaseAuthException(
+          code: 'unauthenticated', message: 'Требуется вход в аккаунт');
+    await db
+        .collection('productReviews')
+        .doc('$productId')
+        .collection('reviews')
+        .add({
+      'userId': user.uid,
+      'author':
+          user.displayName ?? user.email?.split('@').first ?? 'Покупатель',
+      'rating': rating,
+      'text': text.trim(),
+      'createdAt': FieldValue.serverTimestamp()
+    });
   }
 }
 
