@@ -182,6 +182,13 @@ class CatalogScreen extends StatelessWidget {
                   const Icon(Icons.devices_other_rounded,
                       color: Colors.white, size: 42)
                 ]))),
+        if (state.products.isNotEmpty)
+          RecommendationStrip(
+              title: 'Рекомендуем вам',
+              items: state.products
+                  .where((p) => p.rating >= 4)
+                  .take(8)
+                  .toList()),
         SizedBox(
             height: 62,
             child: ListView(
@@ -223,8 +230,7 @@ class CatalogScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Expanded(
             child: switch (state.status) {
-          CatalogStatus.loading =>
-            const Center(child: CircularProgressIndicator()),
+          CatalogStatus.loading => const CatalogSkeleton(),
           CatalogStatus.failure => Center(
               child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -335,6 +341,31 @@ class CatalogScreen extends StatelessWidget {
                       ])
                     ]))));
   }
+}
+
+class CatalogSkeleton extends StatelessWidget {
+  const CatalogSkeleton({super.key});
+  @override
+  Widget build(BuildContext context) => GridView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 6,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, mainAxisExtent: 252, mainAxisSpacing: 12, crossAxisSpacing: 12),
+      itemBuilder: (_, __) => Card(elevation: 0, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)))), const SizedBox(height: 12), Container(height: 12, width: 100, color: Theme.of(context).colorScheme.surfaceContainerHighest), const SizedBox(height: 8), Container(height: 16, width: 160, color: Theme.of(context).colorScheme.surfaceContainerHighest), const SizedBox(height: 12), Container(height: 20, width: 90, color: Theme.of(context).colorScheme.surfaceContainerHighest)]))));
+}
+
+class RecommendationStrip extends StatelessWidget {
+  final String title;
+  final List<Product> items;
+  const RecommendationStrip({required this.title, required this.items, super.key});
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), const SizedBox(height: 8), SizedBox(height: 170, child: ListView.separated(padding: const EdgeInsets.symmetric(horizontal: 16), scrollDirection: Axis.horizontal, itemCount: items.length, separatorBuilder: (_, __) => const SizedBox(width: 10), itemBuilder: (_, i) => _RecommendationCard(product: items[i]))) ]));
+}
+
+class _RecommendationCard extends StatelessWidget {
+  final Product product;
+  const _RecommendationCard({required this.product});
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 148, child: Card(elevation: 0, clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductDetails(product, heroTag: 'recommend_${product.id}'))), child: Padding(padding: const EdgeInsets.all(8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: ProductImage(product)), const SizedBox(height: 6), Text(product.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)), Text(price(product.price), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))])))));
 }
 
 class FavoritesScreen extends StatelessWidget {
