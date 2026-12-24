@@ -10,7 +10,7 @@ import 'cubit/shop_cubit.dart';
 import 'repositories/product_repository.dart';
 import 'screens/home.dart';
 import 'services/api_service.dart';
-import 'services/firebase_service.dart';
+import 'services/firebase_service.dart' as app_firebase;
 import 'cubit/auth_cubit.dart';
 import 'screens/auth_screen.dart';
 
@@ -33,11 +33,11 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds:10),
       receiveTimeout: const Duration(seconds:15)));
-  final firebaseService = firebaseReady ? FirebaseService() : null;
+  final firebaseService = firebaseReady ? app_firebase.FirebaseService() : null;
   final providers = <BlocProvider>[ 
     BlocProvider(create: (_) => ShopCubit(prefs, remote: firebaseService)),
     BlocProvider(create: (_) => CatalogCubit(ProductRepository(ApiService(dio)))..load()),
-    if (firebaseReady) BlocProvider(create: (_) => AuthCubit(FirebaseService())),
+    if (firebaseReady) BlocProvider(create: (_) => AuthCubit(app_firebase.FirebaseService())),
   ];
   runApp(MultiBlocProvider(providers: providers, child: TechShopApp(firebaseReady: firebaseReady)));
 }
@@ -86,5 +86,5 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late final AnimationController controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
   @override void initState() { super.initState(); Future<void>.delayed(const Duration(milliseconds: 1000), () { if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.firebaseReady ? const _AuthGate() : const HomeScreen())); }); }
   @override void dispose() { controller.dispose(); super.dispose(); }
-  @override Widget build(BuildContext context) => Scaffold(body: Center(child: ScaleTransition(scale: CurvedAnimation(parent: controller, curve: Curves.easeOutBack), child: Column(mainAxisSize: MainAxisSize.min, children: [Container(width: 78, height: 78, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.bolt_rounded, size: 46, color: Theme.of(context).colorScheme.onPrimary)), const SizedBox(height: 16), Text('TechShop', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900))])));
+  @override Widget build(BuildContext context) => Scaffold(body: Center(child: ScaleTransition(scale: CurvedAnimation(parent: controller, curve: Curves.easeOutBack), child: Column(mainAxisSize: MainAxisSize.min, children: [Container(width: 78, height: 78, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.bolt_rounded, size: 46, color: Theme.of(context).colorScheme.onPrimary)), const SizedBox(height: 16), Text('TechShop', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900))]))));
 }
