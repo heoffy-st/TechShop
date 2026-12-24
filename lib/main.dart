@@ -21,7 +21,9 @@ Future<void> main() async {
   var firebaseReady = false;
   try {
     await Firebase.initializeApp();
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onBackgroundMessage(
+      app_firebase.firebaseMessagingBackgroundHandler,
+    );
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       final route = message.data['route'];
       if (route == 'cart') navigatorKey.currentState?.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeScreen()), (r) => false);
