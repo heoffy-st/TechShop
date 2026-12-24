@@ -1,1 +1,7 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"techshop-kz-2026","appId":"1:796524819744:android:876fd35f927204f0ecd345","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"techshop-kz-2026","configurations":{"android":"1:796524819744:android:876fd35f927204f0ecd345"}}}}},"firestore":{"rules":"firestore.rules"}}
+{
+  "hosting": {
+    "public": "hosting",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [{"source": "/payment/**", "destination": "/payment/index.html"}]
+  }
+}
